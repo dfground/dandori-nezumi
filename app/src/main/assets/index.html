@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>だんどりねずみ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#ffd23f;--ink:#14275c;--blue:#2450c4;--deep:#183a96;--red:#e5401c;--pale:#fff3c4;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;font-weight:800;font-size:18px;min-height:52px;padding:0 24px;border-radius:26px;box-shadow:0 4px 0 #a52a0e}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #a52a0e}
+.go.sub{background:var(--w);color:var(--ink);box-shadow:0 4px 0 #c9d2ea}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mouse" viewBox="0 0 120 80">
+<path d="M22 58C4 60 2 40 14 34" fill="none" stroke="#b5562a" stroke-width="5" stroke-linecap="round"/>
+<path d="M18 62C14 34 40 20 62 24C78 14 104 30 113 50C116 57 108 62 98 63Z" fill="#d97a3c"/>
+<path d="M30 63C40 52 80 50 98 63Z" fill="#ffe9cf"/>
+<circle cx="70" cy="23" r="10" fill="#b5562a"/><circle cx="71" cy="24" r="6" fill="#f7b79a"/>
+<circle cx="90" cy="39" r="4" fill="#1a1a2a"/><circle cx="91.500" cy="37.500" r="1.300" fill="#fff"/>
+<circle cx="113" cy="50" r="4" fill="#7a2f18"/><path d="M100 52l-14 6M101 55l-10 9" stroke="#7a2f18" stroke-width="1.500"/>
+<path d="M36 63v7M50 64v7M84 64v7M95 63v7" stroke="#b5562a" stroke-width="6" stroke-linecap="round"/></symbol></svg>
+
+<style>
+#home{max-width:900px;margin:auto;padding:0 16px 32px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px;padding-top:12px}
+.hero h1{font-size:clamp(28px,7.400vw,52px);line-height:1.1}.hero p{margin-top:8px}
+.lv{background:var(--pale);border-radius:22px;padding:14px;margin-top:14px}
+.lv h2{font-size:20px;line-height:1.3}.lv p{font-size:14px}
+.lv div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.lv button{background:var(--blue);color:#fff;border-radius:14px;min-height:56px;padding:8px 14px;text-align:left;font-weight:800;box-shadow:0 4px 0 var(--deep);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lv button svg{flex:none}
+#foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
+#goAdult{background:none;min-height:48px;padding:0 8px;text-decoration:underline}
+.warn{background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:10px 14px;margin-top:12px}
+#adult{max-width:640px;margin:auto;padding:16px;display:grid;gap:14px;justify-items:start}
+#io{width:100%;height:140px;font:16px/1.4 monospace;border:3px solid var(--blue);border-radius:12px;padding:10px;-webkit-user-select:text;user-select:text}
+</style>
+<main id="home">
+ <div class="hero"><div><h1>だんどり<br>ねずみ</h1><p>やる順番と時間を決めて、ぴったりに間に合わせよう。</p></div>
+ <svg viewBox="0 0 320 240" role="img" aria-label="大きな時計の上を歩くねずみ">
+  <circle cx="176" cy="150" r="88" fill="#183a96"/><circle cx="170" cy="144" r="88" fill="#2450c4"/><circle cx="170" cy="144" r="72" fill="#fff"/>
+  <g id="hticks"></g><path d="M170 144L124 118" stroke="#14275c" stroke-width="10" stroke-linecap="round"/><path d="M170 144V90" stroke="#e5401c" stroke-width="7" stroke-linecap="round"/><circle cx="170" cy="144" r="8" fill="#14275c"/>
+  <path d="M286 240C290 170 276 120 250 84" fill="none" stroke="#7a8b2a" stroke-width="6" stroke-linecap="round"/><path d="M250 84c-14-20-10-44 2-58c12 18 14 40-2 58Z" fill="#c98a1b"/><path d="M280 150c18-14 24-34 20-52c-16 12-24 32-20 52Z" fill="#a9b83e"/>
+  <use href="#mouse" x="104" y="-12" width="124" height="83"/></svg></div>
+ <p class="warn" id="homeWarn" hidden>「できた」の記録を読めませんでした。「おとなの人へ」を見てください。</p>
+ <div id="levels"></div><div id="foot"><button id="goAdult">おとなの人へ</button><span id="ver"></span></div>
+</main>
+<main id="adult" hidden>
+ <h2>「できた」の記録の書き出しと取り込み</h2>
+ <p class="warn" id="adultWarn" hidden>保存した記録を読めませんでした。元のデータは残してあり、上書きしていません。まず「書き出す」で元のデータをコピーしてください。取り込むと、新しい記録で始められます。</p>
+ <p>アプリを消すと記録も消えます。書き出した文字を、メモなどに貼って保存してください。</p>
+ <button class="go" id="copy">書き出す(コピー)</button>
+ <textarea id="io" aria-label="書き出した文字" placeholder="書き出した文字をここに貼り付ける"></textarea>
+ <button class="go" id="take">取り込む</button><p id="ioMsg" role="status"></p>
+ <button class="go sub" id="adultBack">もどる</button>
+</main>
+
+<style>
+#play{height:100%;display:flex;flex-direction:column;max-width:760px;margin:auto}
+#play header{display:flex;align-items:center;gap:10px;padding:10px 16px}
+#back{background:var(--w);width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center}
+#play h1{font-size:20px;line-height:1.25;flex:1}
+#mid{flex:1;overflow-y:auto;padding:0 16px 16px;position:relative}
+#rules{background:var(--pale);border-radius:18px;padding:10px 14px;display:grid;gap:4px}
+#rules li{padding:3px 8px 3px 24px;position:relative;border-radius:8px;line-height:1.45}
+#rules li::before{content:"";position:absolute;left:6px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+#rules li.ng{background:var(--red);color:#fff;font-weight:800}#rules li.ng::before{background:#fff}
+#board{display:grid;grid-template-columns:minmax(0,1fr) 124px;margin-top:12px;--h:62px}
+#board>*{height:var(--h)}
+.lab{display:flex;align-items:center;gap:8px;font-weight:800;padding-left:6px}
+.cell{padding:4px 0 4px 10px;display:flex}
+.cell button,.cell span{width:100%;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:var(--w);border:3px dashed #8fa3d8;font-size:13px}
+.cell b{font-size:22px}.cell .in{border-style:solid;border-color:var(--blue)}
+.cell .ng{border:3px solid var(--red);color:var(--red);animation:sh .4s}
+.cell span{background:var(--ink);color:#fff;border:0}
+#lane{height:calc(var(--h)*var(--n));position:relative;grid-column:1;background:repeating-linear-gradient(#0000 0 4px,#f1bd1c 4px calc(var(--h) - 4px),#0000 calc(var(--h) - 4px) var(--h));border-radius:14px}
+#times{height:calc(var(--h)*var(--n));grid-column:2}#times .cell{height:var(--h)}
+.blk{position:absolute;left:0;right:0;top:4px;height:calc(var(--h) - 8px);background:var(--blue);color:#fff;border-radius:14px;box-shadow:inset 0 -4px 0 var(--deep);touch-action:none;display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 8px;align-content:center;align-items:center;padding:0 10px 4px 10px;text-align:left;transition:transform .18s;cursor:grab;transform:translateY(calc(var(--h)*var(--i)))}
+.blk strong{line-height:1.15;font-size:16px}.blk em{font-style:normal;font-weight:800;color:var(--bg);white-space:nowrap}
+.blk i{grid-column:2/4;display:flex;gap:3px}.blk i u{width:12px;height:7px;border-radius:2px;background:var(--bg)}
+.blk>svg{grid-row:1/3}
+.blk.drag{transition:none;z-index:5;box-shadow:0 10px 18px #14275c66,inset 0 -4px 0 var(--deep);cursor:grabbing}
+.blk.ng{background:var(--red);box-shadow:inset 0 -4px 0 #a52a0e;animation:shb .4s}
+@keyframes sh{25%{translate:-5px}75%{translate:5px}}@keyframes shb{25%{translate:-5px}75%{translate:5px}}
+#play footer{background:var(--ink);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:22px 22px 0 0}
+#say{min-height:4.500em;display:flex;align-items:center;font-size:15px}
+#ok{padding:0 18px}
+@media(min-width:700px) and (min-height:700px){#board{--h:84px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#say{font-size:19px}}
+</style>
+<main id="play" hidden>
+ <header><button id="back" aria-label="お題えらびに もどる"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 3L6 11l8 8" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl"></h1><svg id="gclk" width="56" height="56" viewBox="-50 -50 100 100" aria-hidden="true"></svg></header>
+ <div id="mid"><ul id="rules" aria-label="やくそく"></ul>
+  <div id="board"><div class="lab">はじめる時間</div><div class="cell" id="c0"></div><div id="lane"></div><div id="times"></div></div></div>
+ <footer><svg width="58" height="40"><use href="#mouse"/></svg><p id="say" aria-live="polite"></p><button id="ok" class="go">できた!</button></footer>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#14275cd9;display:grid;place-items:center;padding:12px;z-index:20;overflow:auto}
+.ov .sub,#adult .sub{background:#e6ebfa}.ov>div{background:var(--w);border-radius:26px;padding:16px;width:min(100%,400px);text-align:center}
+#ph{font-weight:800}
+#dig{font-size:40px;font-weight:800;line-height:1.2;display:flex;justify-content:center;align-items:center}
+#dig button{background:none;min-width:76px;min-height:52px;border-radius:12px}#dig .on{background:var(--bg)}
+#dial{width:min(100%,330px);display:block;margin:6px auto;touch-action:manipulation}
+#dial g[role=button]{cursor:pointer;outline-offset:-4px}
+#dial text{font-weight:800;font-size:21px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#wc{width:min(70%,220px)}#wt{font-size:38px;font-weight:800;line-height:1.2}#wn{font-size:19px;font-weight:800;min-height:1.600em}
+#tl{display:flex;gap:3px;margin-top:46px;position:relative}#tl i{height:18px;border-radius:5px;background:#c9d2ea}#tl i.on{background:var(--blue)}
+#tl svg{position:absolute;top:-38px;width:54px;height:36px;margin-left:-40px;left:0}
+#wb{display:grid;gap:14px;margin:18px 0 6px}
+</style>
+<div class="ov" id="pick" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div><p id="ph"></p><div id="dig"><button id="dh" aria-label="何時をえらぶ"></button>:<button id="dm" aria-label="何分をえらぶ"></button></div><svg id="dial" viewBox="-130 -130 260 260"></svg><button class="go sub" id="px">やめる</button></div></div>
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-label="せいかい" hidden><div><svg id="wc" viewBox="-50 -50 100 100"></svg><p id="wt"></p><p id="wn"></p><div id="tl"></div><div id="wb"><button class="go" id="nx">つぎのお題</button><button class="go sub" id="hm">お題をえらぶ</button></div></div></div>
+
+<script src="puzzles.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=720,mod=t=>((t%D)+D)%D;
+const f=t=>{t=mod(t);return (Math.floor(t/60)||12)+':'+String(t%60).padStart(2,'0')};
+const pt=(deg,r)=>[Math.sin(deg*Math.PI/180)*r,-Math.cos(deg*Math.PI/180)*r].map(v=>v.toFixed(1)).join(' ');
+const twelve=g=>Array.from({length:12},(_,i)=>g(i)).join('');
+const hands=(t,k=1)=>`<path d="M0 0L${pt(t/2,22*k)}" stroke="#14275c" stroke-width="${7*k}" stroke-linecap="round"/><path d="M0 0L${pt(t*6,33*k)}" stroke="#e5401c" stroke-width="${4*k}" stroke-linecap="round"/>`;
+const clock=t=>`<circle r="48" fill="#2450c4"/><circle r="41" fill="#fff"/>${twelve(i=>`<path d="M${pt(i*30,34)}L${pt(i*30,38)}" stroke="#14275c" stroke-width="2.5"/>`)}${hands(t)}<circle r="4" fill="#14275c"/>`;
+$('hticks').innerHTML=twelve(i=>`<path transform="translate(170 144)" d="M${pt(i*30,56)}L${pt(i*30,65)}" stroke="#14275c" stroke-width="5" stroke-linecap="round"/>`);
+
+// 「できた」の記録。読めないときは空とみなさず、保存を止めて元データを残す
+const KEY='dandori.done.v1',BROKEN_KEY='dandori.done.broken';
+const parse=t=>{const o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.ids)||o.ids.some(x=>typeof x!=='string'))throw new Error('形式が違う');return o.ids};
+let done=new Set(),rawBad=null,loadFailed=false;
+try{rawBad=localStorage.getItem(KEY);if(rawBad!==null)done=new Set(parse(rawBad));rawBad=null}catch(e){loadFailed=true}
+const dump=()=>JSON.stringify({v:1,ids:[...done]});
+function store(){if(loadFailed)return false;try{localStorage.setItem(KEY,dump());return true}catch(e){return false}}
+const version=()=>{try{return window.Android.getVersion()||'不明'}catch(e){return '開発用'}};
+
+let cur=0,p,ord,ans;
+const task=k=>p.tasks[k];
+function show(id){for(const x of['home','play','adult'])$(x).hidden=x!==id;$('win').hidden=$('pick').hidden=true}
+function home(){show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;$('levels').innerHTML=LEVELS.map((l,n)=>`<section class="lv"><h2>${l.name}</h2><p>${l.note}</p><div>${PUZZLES.map((q,i)=>q.lv!==n?'':`<button data-p="${i}">${q.title}${done.has(q.id)?'<svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="できた"><circle cx="13" cy="13" r="13" fill="#ffd23f"/><path d="M7 13l4 5 8-10" fill="none" stroke="#14275c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>`).join('')}</div></section>`).join('')}
+
+function open(i){
+ cur=i;const q=PUZZLES[i];
+ // 2回目からは時刻をずらす(答えの丸暗記を防ぐ)
+ let sh=0;if(done.has(q.id))while(!sh)sh=(Math.floor(Math.random()*13)-6)*5;
+ p={...q,goal:q.goal+sh,rules:q.rules.map(r=>r[0]==='by'||r[0]==='from'?[r[0],r[1],r[2]+sh,r[3].replace('{t}',f(r[2]+sh))]:r)};
+ ord=Object.keys(p.tasks);ans=ord.map(()=>null);
+ $('ttl').innerHTML=`${p.title}<br>${f(p.goal)}に${p.end}`;$('gclk').innerHTML=clock(p.goal);
+ $('rules').innerHTML=p.rules.map(r=>`<li>${r.at(-1)}</li>`).join('');
+ $('board').style.setProperty('--n',ord.length);
+ $('lane').innerHTML=ord.map(k=>`<button class="blk" data-k="${k}"><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg><strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/5)}</i></button>`).join('');
+ place();cells();say('ブロックを動かして順番を決めよう。時間は、いちばん下から考えるといいよ。');show('play');$('mid').scrollTop=0;
+}
+const say=t=>$('say').textContent=t;
+const place=()=>{for(const b of $('lane').children)b.style.setProperty('--i',ord.indexOf(b.dataset.k))};
+function clearNG(){document.querySelectorAll('#play .ng').forEach(e=>e.classList.remove('ng'))}
+// ans[i] = i番目のブロックを始める時刻 = その一つ上のブロックの「までに」
+function cells(){
+ const c=(i,l)=>`<button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>${l}</button>`;
+ $('c0').innerHTML=c(0,'に始める');
+ $('times').innerHTML=ord.map((_,i)=>`<div class="cell">${i<ord.length-1?c(i+1,'までに'):`<span><b>${f(p.goal)}</b>までに</span>`}</div>`).join('');
+}
+
+// ドラッグ
+let dg=null;const H=()=>$('lane').getBoundingClientRect().height/ord.length;
+$('lane').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');if(!b||dg)return;clearNG();
+ const top=$('lane').getBoundingClientRect().top;dg={b,id:e.pointerId,off:e.clientY-top-ord.indexOf(b.dataset.k)*H(),y:e.clientY};b.setPointerCapture(e.pointerId);b.classList.add('drag');dg.t=setInterval(edge,16)});
+function drag(){const h=H(),k=dg.b.dataset.k,y=Math.max(-h*.3,Math.min(h*(ord.length-.7),dg.y-$('lane').getBoundingClientRect().top-dg.off));
+ dg.b.style.transform=`translateY(${y}px)`;const n=Math.max(0,Math.min(ord.length-1,Math.round(y/h)));
+ if(ord.indexOf(k)!==n){ord=ord.filter(x=>x!==k);ord.splice(n,0,k);place()}}
+function edge(){const r=$('mid').getBoundingClientRect(),v=dg.y>r.bottom-40?6:dg.y<r.top+40?-6:0;if(v){$('mid').scrollTop+=v;drag()}}
+$('lane').addEventListener('pointermove',e=>{if(dg&&e.pointerId===dg.id){dg.y=e.clientY;drag()}});
+const drop=e=>{if(!dg||e.pointerId!==dg.id)return;clearInterval(dg.t);dg.b.classList.remove('drag');dg.b.style.transform='';dg=null};
+for(const t of['pointerup','pointercancel','lostpointercapture'])$('lane').addEventListener(t,drop);
+$('lane').addEventListener('keydown',e=>{const b=e.target.closest('.blk'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!b||!d)return;e.preventDefault();clearNG();const i=ord.indexOf(b.dataset.k),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];place()});
+
+// 時刻の入力: 何時 -> 何分
+let pk;
+function pick(i){clearNG();const v=ans[i];pk={i,h:v===null?null:Math.floor(mod(v)/60),m:v===null?null:v%60,s:'h'};
+ $('ph').textContent=i?`「${task(ord[i-1])[0]}」は、何時までに終わる?`:'何時に始める?';dial();$('pick').hidden=false;$('dh').focus()}
+function dial(){const{h,m,s}=pk;$('dh').textContent=h===null?'?':h||12;$('dm').textContent=m===null?'?':String(m).padStart(2,'0');
+ $('dh').className=s==='h'?'on':'';$('dm').className=s==='m'?'on':'';
+ const sel=s==='h'?h:m===null?null:m/5;
+ $('dial').innerHTML=`<circle r="128" fill="#2450c4"/><circle r="118" fill="#fff"/>${h===null?'':hands(h*60+(m||0),1.9)}<circle r="7" fill="#14275c"/>`+twelve(i=>{const[x,y]=pt(i*30,94).split(' '),t=s==='h'?i||12:String(i*5).padStart(2,'0');return`<g role="button" tabindex="0" data-v="${i}" aria-label="${t}${s==='h'?'時':'分'}"><circle cx="${x}" cy="${y}" r="23" fill="${sel===i?'#ffd23f':'#fff3c4'}"/><text x="${x}" y="${y}">${t}</text></g>`})}
+function choose(e){const g=e.target.closest('[data-v]');if(!g||pk.end)return;const v=+g.dataset.v;
+ if(pk.s==='h'){pk.h=v;pk.s='m';dial()}else{pk.m=v*5;dial();pk.end=setTimeout(()=>{ans[pk.i]=pk.h*60+pk.m;cells();$('pick').hidden=true;document.querySelector(`[data-c="${pk.i}"]`).focus()},450)}}
+$('dial').onclick=choose;$('dial').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e)}};
+$('dh').onclick=()=>{if(!pk.end){pk.s='h';dial()}};$('dm').onclick=()=>{if(!pk.end&&pk.h!==null){pk.s='m';dial()}};
+const closePick=()=>{clearTimeout(pk.end);$('pick').hidden=true};$('px').onclick=closePick;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').hidden)closePick()});
+$('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)pick(+c.dataset.c)});
+
+// 答え合わせ: 順番 -> 時刻 -> しめきり
+function check(){
+ clearNG();const st=starts(p,ord),mark=(ks,ri)=>{for(const k of ks)$('lane').querySelector(`[data-k="${k}"]`).classList.add('ng');const li=$('rules').children[ri];li.classList.add('ng');li.scrollIntoView({block:'nearest'})};
+ const timed=r=>r[0]==='by'||r[0]==='from',name=k=>`「${task(k)[0]}」`;
+ let i=p.rules.findIndex(r=>!timed(r)&&broken(p,ord,r));
+ if(i>=0){const r=p.rules[i],[k,a,b,c]=r;
+  if(k==='last'||k==='first'){mark([a],i);return say(`${name(a)}の場所を、やくそくとくらべてみよう。`)}
+  mark([a,b],i);
+  if(k==='wait'&&ord.indexOf(a)<ord.indexOf(b)){const g=st[ord.indexOf(b)]-st[ord.indexOf(a)]-task(a)[1];return say(`${name(a)}と${name(b)}のあいだは、${g}分しかない。${c}分より短いよ。あいだにできることは?`)}
+  return say(`${name(a)}と${name(b)}の順番を、やくそくとくらべてみよう。`)}
+ if(ans.includes(null))return say('順番はいいね! 「?」のところに時間を入れよう。いちばん下から考えるといいよ。');
+ for(let j=ord.length-1;j>=0;j--)if(mod(ans[j])!==mod(st[j])){const e=document.querySelector(`[data-c="${j}"]`);e.classList.add('ng');e.scrollIntoView({block:'nearest'});
+  const end=j<ord.length-1?st[j+1]:p.goal;return say(`${name(ord[j])}は${task(ord[j])[1]}分かかって、${f(end)}に終わる。では、始めるのは何時?`)}
+ i=p.rules.findIndex(r=>timed(r)&&broken(p,ord,r));
+ if(i>=0){const[k,a]=p.rules[i],s=st[ord.indexOf(a)];mark([a],i);return say(k==='by'?`時間の計算は合っているよ。でも、${name(a)}が終わるのは${f(s+task(a)[1])}。間に合う順番は?`:`時間の計算は合っているよ。でも、${name(a)}を始めるのは${f(s)}。まだ早いよ。`)}
+ win(st)}
+$('ok').onclick=check;
+
+// せいかい: 計画どおりに時計を進めて見せる
+let raf;
+function win(st){done.add(PUZZLES[cur].id);store();const n=ord.length,tot=p.goal-st[0],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),dur=n*900;
+ $('tl').innerHTML=ord.map(k=>`<i style="flex:${task(k)[1]}"></i>`).join('')+'<svg><use href="#mouse"/></svg>';$('nx').hidden=cur===PUZZLES.length-1;$('win').hidden=false;$('nx').focus();
+ (function step(now){const q=calm?1:Math.max(0,Math.min(1,(now-t0)/dur)),t=st[0]+tot*q;let j=st.findLastIndex(s=>s<=t);
+  $('wc').innerHTML=clock(t);$('wt').textContent=f(q<1?Math.floor(t/5)*5:p.goal);$('wn').textContent=q<1?task(ord[j])[0]:`ぴったり! ${p.end}`;
+  [...$('tl').querySelectorAll('i')].forEach((e,x)=>e.classList.toggle('on',q===1||x<=j));$('tl').lastChild.style.left=`calc(40px + (100% - 54px)*${q})`;
+  if(q<1)raf=requestAnimationFrame(step)})(t0)}
+$('nx').onclick=()=>{cancelAnimationFrame(raf);open(cur+1)};
+$('hm').onclick=$('back').onclick=()=>{cancelAnimationFrame(raf);home()};
+$('levels').onclick=e=>{const b=e.target.closest('[data-p]');if(b)open(+b.dataset.p)};
+// おとなの人へ
+function adult(){show('adult');$('adultWarn').hidden=!loadFailed;$('io').value='';$('ioMsg').textContent=''}
+$('goAdult').onclick=adult;$('adultBack').onclick=home;
+$('copy').onclick=async()=>{const t=loadFailed?rawBad||'':dump();$('io').value=t;let ok=false;
+ try{window.Android.copyText(t);ok=true}catch(e){try{await navigator.clipboard.writeText(t);ok=true}catch(e2){}}
+ $('ioMsg').textContent=ok?'コピーしました':'コピーできませんでした。上の文字を選んでコピーしてください'};
+$('take').onclick=()=>{let ids;try{ids=parse($('io').value.trim())}catch(e){$('ioMsg').textContent='読み取れません。書き出した文字を、そのまま全部貼り付けてください';return}
+ const was=new Set(done);
+ if(loadFailed){try{if(rawBad!==null)localStorage.setItem(BROKEN_KEY,rawBad)}catch(e){$('ioMsg').textContent='保存できませんでした';return}loadFailed=false;rawBad=null}
+ ids.forEach(x=>done.add(x));
+ if(!store()){done=was;$('ioMsg').textContent='保存できませんでした';return}
+ $('adultWarn').hidden=true;$('ioMsg').textContent=`${done.size-was.size}問の記録を取り込みました`};
+
+// Androidの戻るボタン。最初の画面なら false を返し、アプリを閉じる
+window.appBack=()=>{if(!$('pick').hidden){closePick();return true}if(!$('home').hidden)return false;cancelAnimationFrame(raf);home();return true};
+home();
+}
+</script></body></html>
