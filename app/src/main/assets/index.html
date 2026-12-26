@@ -72,7 +72,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 #rules li.ng{background:var(--red);color:#fff;font-weight:800}#rules li.ng::before{background:#fff}
 #board{display:grid;grid-template-columns:minmax(0,1fr) 124px;margin-top:12px;--h:62px}
 #board>*{height:var(--h)}
-.lab{display:flex;align-items:center;gap:8px;font-weight:800;padding-left:6px}
+.lab{display:flex;align-items:center;justify-content:flex-end;font-weight:800;padding-right:6px}
 .cell{padding:4px 0 4px 10px;display:flex}
 .cell button,.cell span{width:100%;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:var(--w);border:3px dashed #8fa3d8;font-size:13px}
 .cell b{font-size:22px}.cell .in{border-style:solid;border-color:var(--blue)}
@@ -95,7 +95,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 <main id="play" hidden>
  <header><button id="back" aria-label="お題えらびに もどる"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 3L6 11l8 8" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl"></h1><svg id="gclk" width="56" height="56" viewBox="-50 -50 100 100" aria-hidden="true"></svg></header>
  <div id="mid"><ul id="rules" aria-label="やくそく"></ul>
-  <div id="board"><div class="lab">はじめる時間</div><div class="cell" id="c0"></div><div id="lane"></div><div id="times"></div></div></div>
+  <div id="board"><div id="lane"></div><div id="times"></div><div class="lab" id="endLab"></div><div class="cell" id="endCell"></div></div></div>
  <footer><svg width="58" height="40"><use href="#mouse"/></svg><p id="say" aria-live="polite"></p><button id="ok" class="go">できた!</button></footer>
 </main>
 
@@ -136,16 +136,16 @@ const dump=()=>JSON.stringify({v:1,ids:[...done]});
 function store(){if(loadFailed)return false;try{localStorage.setItem(KEY,dump());return true}catch(e){return false}}
 const version=()=>{try{return window.Android.getVersion()||'不明'}catch(e){return '開発用'}};
 
-let cur=0,p,ord,ans;
+const last={};let cur=0,p,ord,ans;
 const task=k=>p.tasks[k];
 function show(id){for(const x of['home','play','adult'])$(x).hidden=x!==id;$('win').hidden=$('pick').hidden=true}
 function home(){show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;$('levels').innerHTML=LEVELS.map((l,n)=>`<section class="lv"><h2>${l.name}</h2><p>${l.note}</p><div>${PUZZLES.map((q,i)=>q.lv!==n?'':`<button data-p="${i}">${q.title}${done.has(q.id)?'<svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="できた"><circle cx="13" cy="13" r="13" fill="#ffd23f"/><path d="M7 13l4 5 8-10" fill="none" stroke="#14275c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>`).join('')}</div></section>`).join('')}
 
 function open(i){
  cur=i;const q=PUZZLES[i];
- // 2回目からは時刻をずらす(答えの丸暗記を防ぐ)
- let sh=0;if(done.has(q.id))while(!sh)sh=(Math.floor(Math.random()*13)-6)*5;
- p={...q,goal:q.goal+sh,rules:q.rules.map(r=>r[0]==='by'||r[0]==='from'?[r[0],r[1],r[2]+sh,r[3].replace('{t}',f(r[2]+sh))]:r)};
+ // しめきりは毎回変える(続けて同じ時刻にしない)
+ const g=goals(q).filter(t=>t!==last[q.id]);last[q.id]=g[Math.floor(Math.random()*g.length)];
+ p=make(q,last[q.id],f);
  ord=Object.keys(p.tasks);ans=ord.map(()=>null);
  $('ttl').innerHTML=`${p.title}<br>${f(p.goal)}に${p.end}`;$('gclk').innerHTML=clock(p.goal);
  $('rules').innerHTML=p.rules.map(r=>`<li>${r.at(-1)}</li>`).join('');
@@ -156,11 +156,10 @@ function open(i){
 const say=t=>$('say').textContent=t;
 const place=()=>{for(const b of $('lane').children)b.style.setProperty('--i',ord.indexOf(b.dataset.k))};
 function clearNG(){document.querySelectorAll('#play .ng').forEach(e=>e.classList.remove('ng'))}
-// ans[i] = i番目のブロックを始める時刻 = その一つ上のブロックの「までに」
+// ans[i] = i番目のブロックを始める時刻。同じ行の右の欄に出す
 function cells(){
- const c=(i,l)=>`<button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>${l}</button>`;
- $('c0').innerHTML=c(0,'に始める');
- $('times').innerHTML=ord.map((_,i)=>`<div class="cell">${i<ord.length-1?c(i+1,'までに'):`<span><b>${f(p.goal)}</b>までに</span>`}</div>`).join('');
+ $('times').innerHTML=ord.map((_,i)=>`<div class="cell"><button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>に始める</button></div>`).join('');
+ $('endLab').textContent=p.end;$('endCell').innerHTML=`<span><b>${f(p.goal)}</b>までに</span>`;
 }
 
 // ドラッグ
@@ -179,7 +178,7 @@ $('lane').addEventListener('keydown',e=>{const b=e.target.closest('.blk'),d={Arr
 // 時刻の入力: 何時 -> 何分
 let pk;
 function pick(i){clearNG();const v=ans[i];pk={i,h:v===null?null:Math.floor(mod(v)/60),m:v===null?null:v%60,s:'h'};
- $('ph').textContent=i?`「${task(ord[i-1])[0]}」は、何時までに終わる?`:'何時に始める?';dial();$('pick').hidden=false;$('dh').focus()}
+ $('ph').textContent=`「${task(ord[i])[0]}」は、何時に始める?`;dial();$('pick').hidden=false;$('dh').focus()}
 function dial(){const{h,m,s}=pk;$('dh').textContent=h===null?'?':h||12;$('dm').textContent=m===null?'?':String(m).padStart(2,'0');
  $('dh').className=s==='h'?'on':'';$('dm').className=s==='m'?'on':'';
  const sel=s==='h'?h:m===null?null:m/5;
