@@ -70,7 +70,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 #rules li{padding:3px 8px 3px 24px;position:relative;border-radius:8px;line-height:1.45}
 #rules li::before{content:"";position:absolute;left:6px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
 #rules li.ng{background:var(--red);color:#fff;font-weight:800}#rules li.ng::before{background:#fff}
-#board{display:grid;grid-template-columns:minmax(0,1fr) 124px;margin-top:12px;--h:62px}
+#board{display:grid;grid-template-columns:minmax(0,1fr) 124px;margin-top:12px;--h:89px}
 #board>*{height:var(--h)}
 .lab{display:flex;align-items:center;justify-content:flex-end;font-weight:800;padding-right:6px}
 .cell{padding:4px 0 4px 10px;display:flex}
@@ -90,7 +90,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 #play footer{background:var(--ink);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:22px 22px 0 0}
 #say{min-height:4.500em;display:flex;align-items:center;font-size:15px}
 #ok{padding:0 18px}
-@media(min-width:700px) and (min-height:700px){#board{--h:84px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#say{font-size:19px}}
+@media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#say{font-size:19px}}
 </style>
 <main id="play" hidden>
  <header><button id="back" aria-label="お題えらびに もどる"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 3L6 11l8 8" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl"></h1><svg id="gclk" width="56" height="56" viewBox="-50 -50 100 100" aria-hidden="true"></svg></header>
