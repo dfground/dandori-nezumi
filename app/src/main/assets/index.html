@@ -34,6 +34,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .lv div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
 .lv button{background:var(--blue);color:#fff;border-radius:14px;min-height:56px;padding:8px 14px;text-align:left;font-weight:800;box-shadow:0 4px 0 var(--deep);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lv button svg{flex:none}
+.lv:last-child{background:var(--ink);color:#fff}.lv:last-child button{background:var(--red);box-shadow:0 4px 0 #a52a0e}
 #foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
 #goAdult{background:none;min-height:48px;padding:0 8px;text-decoration:underline}
 .warn{background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:10px 14px;margin-top:12px}
@@ -89,14 +90,20 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 @keyframes sh{25%{translate:-5px}75%{translate:5px}}@keyframes shb{25%{translate:-5px}75%{translate:5px}}
 #play footer{background:var(--ink);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:22px 22px 0 0}
 #say{min-height:4.500em;display:flex;align-items:center;font-size:15px}
-#ok{padding:0 18px}
-@media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#say{font-size:19px}}
+#ok{padding:0 18px;white-space:nowrap}
+@media(max-width:599px){#play footer{grid-template-columns:58px minmax(0,1fr)}#ok{grid-column:1/3}#say{min-height:3em}}
+#steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;text-align:center;font-weight:800}
+#steps li{background:var(--pale);border-radius:12px;padding:6px}#steps .on{background:var(--ink);color:#fff}
+.cell i{width:100%;border-radius:14px;border:3px dashed #d9a514}
+.lock .blk{touch-action:auto;cursor:default}.lock .blk>svg{visibility:hidden}
+@media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules,#steps{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#say{font-size:19px}}
 </style>
 <main id="play" hidden>
  <header><button id="back" aria-label="お題えらびに もどる"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 3L6 11l8 8" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl"></h1><svg id="gclk" width="56" height="56" viewBox="-50 -50 100 100" aria-hidden="true"></svg></header>
  <div id="mid"><ul id="rules" aria-label="やくそく"></ul>
+  <ul id="steps"><li>1. 段取り</li><li>2. 時間</li></ul>
   <div id="board"><div id="lane"></div><div id="times"></div><div class="lab" id="endLab"></div><div class="cell" id="endCell"></div></div></div>
- <footer><svg width="58" height="40"><use href="#mouse"/></svg><p id="say" aria-live="polite"></p><button id="ok" class="go">できた!</button></footer>
+ <footer><svg width="58" height="40"><use href="#mouse"/></svg><p id="say" aria-live="polite"></p><button id="ok" class="go"></button></footer>
 </main>
 
 <style>
@@ -136,7 +143,7 @@ const dump=()=>JSON.stringify({v:1,ids:[...done]});
 function store(){if(loadFailed)return false;try{localStorage.setItem(KEY,dump());return true}catch(e){return false}}
 const version=()=>{try{return window.Android.getVersion()||'不明'}catch(e){return '開発用'}};
 
-const last={};let cur=0,p,ord,ans;
+const last={};let cur=0,p,ord,ans,step; // step: 1=順番を決める 2=時間を入れる
 const task=k=>p.tasks[k];
 function show(id){for(const x of['home','play','adult'])$(x).hidden=x!==id;$('win').hidden=$('pick').hidden=true}
 function home(){show('home');$('ver').textContent='v'+version();$('homeWarn').hidden=!loadFailed;$('levels').innerHTML=LEVELS.map((l,n)=>`<section class="lv"><h2>${l.name}</h2><p>${l.note}</p><div>${PUZZLES.map((q,i)=>q.lv!==n?'':`<button data-p="${i}">${q.title}${done.has(q.id)?'<svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="できた"><circle cx="13" cy="13" r="13" fill="#ffd23f"/><path d="M7 13l4 5 8-10" fill="none" stroke="#14275c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>`).join('')}</div></section>`).join('')}
@@ -151,20 +158,22 @@ function open(i){
  $('rules').innerHTML=p.rules.map(r=>`<li>${r.at(-1)}</li>`).join('');
  $('board').style.setProperty('--n',ord.length);
  $('lane').innerHTML=ord.map(k=>`<button class="blk" data-k="${k}"><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg><strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/5)}</i></button>`).join('');
- place();cells();say('ブロックを動かして順番を決めよう。時間は、いちばん下から考えるといいよ。');show('play');$('mid').scrollTop=0;
+ place();setStep(1);say('ブロックを動かして、やる順番を決めよう。');show('play');$('mid').scrollTop=0;
 }
+function setStep(n){step=n;[...$('steps').children].forEach((e,i)=>{e.className=i+1===n?'on':'';e.ariaCurrent=i+1===n?'step':null});
+ $('board').classList.toggle('lock',n===2);$('ok').textContent=n===1?'段取りできた!':'予定立てた!';cells()}
 const say=t=>$('say').textContent=t;
 const place=()=>{for(const b of $('lane').children)b.style.setProperty('--i',ord.indexOf(b.dataset.k))};
 function clearNG(){document.querySelectorAll('#play .ng').forEach(e=>e.classList.remove('ng'))}
 // ans[i] = i番目のブロックを始める時刻。同じ行の右の欄に出す
 function cells(){
- $('times').innerHTML=ord.map((_,i)=>`<div class="cell"><button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>に始める</button></div>`).join('');
+ $('times').innerHTML=ord.map((_,i)=>step===1?'<div class="cell"><i></i></div>':`<div class="cell"><button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>に始める</button></div>`).join('');
  $('endLab').textContent=p.end;$('endCell').innerHTML=`<span><b>${f(p.goal)}</b>までに</span>`;
 }
 
 // ドラッグ
 let dg=null;const H=()=>$('lane').getBoundingClientRect().height/ord.length;
-$('lane').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');if(!b||dg)return;clearNG();
+$('lane').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');if(!b||dg||step===2)return;clearNG();
  const top=$('lane').getBoundingClientRect().top;dg={b,id:e.pointerId,off:e.clientY-top-ord.indexOf(b.dataset.k)*H(),y:e.clientY};b.setPointerCapture(e.pointerId);b.classList.add('drag');dg.t=setInterval(edge,16)});
 function drag(){const h=H(),k=dg.b.dataset.k,y=Math.max(-h*.3,Math.min(h*(ord.length-.7),dg.y-$('lane').getBoundingClientRect().top-dg.off));
  dg.b.style.transform=`translateY(${y}px)`;const n=Math.max(0,Math.min(ord.length-1,Math.round(y/h)));
@@ -173,7 +182,7 @@ function edge(){const r=$('mid').getBoundingClientRect(),v=dg.y>r.bottom-40?6:dg
 $('lane').addEventListener('pointermove',e=>{if(dg&&e.pointerId===dg.id){dg.y=e.clientY;drag()}});
 const drop=e=>{if(!dg||e.pointerId!==dg.id)return;clearInterval(dg.t);dg.b.classList.remove('drag');dg.b.style.transform='';dg=null};
 for(const t of['pointerup','pointercancel','lostpointercapture'])$('lane').addEventListener(t,drop);
-$('lane').addEventListener('keydown',e=>{const b=e.target.closest('.blk'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!b||!d)return;e.preventDefault();clearNG();const i=ord.indexOf(b.dataset.k),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];place()});
+$('lane').addEventListener('keydown',e=>{const b=e.target.closest('.blk'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!b||!d||step===2)return;e.preventDefault();clearNG();const i=ord.indexOf(b.dataset.k),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];place()});
 
 // 時刻の入力: 何時 -> 何分
 let pk;
@@ -191,23 +200,27 @@ const closePick=()=>{clearTimeout(pk.end);$('pick').hidden=true};$('px').onclick
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').hidden)closePick()});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)pick(+c.dataset.c)});
 
-// 答え合わせ: 順番 -> 時刻 -> しめきり
-function check(){
- clearNG();const st=starts(p,ord),mark=(ks,ri)=>{for(const k of ks)$('lane').querySelector(`[data-k="${k}"]`).classList.add('ng');const li=$('rules').children[ri];li.classList.add('ng');li.scrollIntoView({block:'nearest'})};
- const timed=r=>r[0]==='by'||r[0]==='from',name=k=>`「${task(k)[0]}」`;
- let i=p.rules.findIndex(r=>!timed(r)&&broken(p,ord,r));
- if(i>=0){const r=p.rules[i],[k,a,b,c]=r;
-  if(k==='last'||k==='first'){mark([a],i);return say(`${name(a)}の場所を、やくそくとくらべてみよう。`)}
-  mark([a,b],i);
-  if(k==='wait'&&ord.indexOf(a)<ord.indexOf(b)){const g=st[ord.indexOf(b)]-st[ord.indexOf(a)]-task(a)[1];return say(`${name(a)}と${name(b)}のあいだは、${g}分しかない。${c}分より短いよ。あいだにできることは?`)}
-  return say(`${name(a)}と${name(b)}の順番を、やくそくとくらべてみよう。`)}
- if(ans.includes(null))return say('順番はいいね! 「?」のところに時間を入れよう。いちばん下から考えるといいよ。');
+// 採点1: 段取り。やくそくを全部守れる順番か見る。時刻の計算結果は言わない
+const name=k=>`「${task(k)[0]}」`;
+function checkOrder(){
+ clearNG();const i=p.rules.findIndex(r=>broken(p,ord,r));
+ if(i<0){setStep(2);$('endCell').scrollIntoView({block:'end'});return say(`段取りは合格! つぎは、始める時間を決めよう。${f(p.goal)}から、下から順に考えるといいよ。`)}
+ const[k,a,b,c]=p.rules[i],st=starts(p,ord),at=x=>ord.indexOf(x);
+ for(const x of['before','next','wait'].includes(k)?[a,b]:[a])$('lane').querySelector(`[data-k="${x}"]`).classList.add('ng');
+ const li=$('rules').children[i];li.classList.add('ng');li.scrollIntoView({block:'nearest'});
+ if(k==='last'||k==='first')return say(`${name(a)}の場所を、やくそくとくらべてみよう。`);
+ if(k==='wait'&&at(a)<at(b))return say(`${name(a)}と${name(b)}のあいだは、${st[at(b)]-st[at(a)]-task(a)[1]}分しかない。${c}分より短いよ。あいだにできることは?`);
+ if(k==='by')return say(`${name(a)}が、${f(b)}に間に合わない。もっと前に動かせないかな?`);
+ if(k==='from')return say(`${name(a)}が、${f(b)}より早く始まってしまう。もっと後ろに動かせないかな?`);
+ say(`${name(a)}と${name(b)}の順番を、やくそくとくらべてみよう。`)}
+// 採点2: 時間。下から見て、最初の間違いだけを示す
+function checkTime(){
+ clearNG();if(ans.includes(null))return say('「?」のところに時間を入れよう。いちばん下から考えるといいよ。');
+ const st=starts(p,ord);
  for(let j=ord.length-1;j>=0;j--)if(mod(ans[j])!==mod(st[j])){const e=document.querySelector(`[data-c="${j}"]`);e.classList.add('ng');e.scrollIntoView({block:'nearest'});
   const end=j<ord.length-1?st[j+1]:p.goal;return say(`${name(ord[j])}は${task(ord[j])[1]}分かかって、${f(end)}に終わる。では、始めるのは何時?`)}
- i=p.rules.findIndex(r=>timed(r)&&broken(p,ord,r));
- if(i>=0){const[k,a]=p.rules[i],s=st[ord.indexOf(a)];mark([a],i);return say(k==='by'?`時間の計算は合っているよ。でも、${name(a)}が終わるのは${f(s+task(a)[1])}。間に合う順番は?`:`時間の計算は合っているよ。でも、${name(a)}を始めるのは${f(s)}。まだ早いよ。`)}
  win(st)}
-$('ok').onclick=check;
+$('ok').onclick=()=>step===1?checkOrder():checkTime();
 
 // せいかい: 計画どおりに時計を進めて見せる
 let raf;
