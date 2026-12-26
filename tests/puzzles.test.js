@@ -1,6 +1,6 @@
 // 実行: node tests/puzzles.test.js  どのお題にも正解があり、最初の並びが正解でないことを見る
 const assert=require('assert');
-const {LEVELS,PUZZLES,goals,make,starts,broken}=require('../app/src/main/assets/puzzles.js');
+const {LEVELS,PUZZLES,TIMED,goals,make,starts,broken}=require('../app/src/main/assets/puzzles.js');
 const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
 const IDS='park kinder pool grandma ensoku birthday bath cookie laundry trash bakery curry library snow goodnight pancake swim camp jelly card futon parcel exercise zoo cousin party cleaning stars'.split(' ');
 for(const id of IDS)assert(PUZZLES.some(p=>p.id===id),`保存済みの id ${id} が消えている`);
@@ -9,11 +9,12 @@ assert(PUZZLES.every((p,i)=>!i||PUZZLES[i-1].lv<=p.lv),'段階の順に並んで
 for(const q of PUZZLES){
  const gs=goals(q),p=make(q,gs[0],String),ks=Object.keys(p.tasks),id=p.id;
  assert(gs.length>=3&&gs.every(g=>g%5===0),id);
+ assert(p.aim&&p.aim.length<=50&&p.aim.endsWith('。'),`${id}: 最初の説明がない、または長い`);
  for(const k of ks)assert(p.tasks[k][1]%5===0,id);
  for(const [k,a,b] of p.rules)if(k!=='note'){assert(ks.includes(a),id);if(['before','next','wait'].includes(k))assert(ks.includes(b),id)}
  assert(!p.rules.some(r=>r.at(-1).includes('{t}')),id);
  const notes=p.rules.filter(r=>r[0]==='note').map(r=>r[1]).join(),has=(...k)=>p.rules.some(r=>k.includes(r[0]));
- assert.strictEqual(notes.includes('ほかのことができる'),has('wait'),id);assert.strictEqual(notes.includes('何もしない時間'),has('wait','by','from'),id);
+ assert.strictEqual(notes.includes('ほかのことができる'),has('wait'),id);assert.strictEqual(notes.includes('何もしない時間'),has('wait',...TIMED),id);
  const all=perm(ks),ok=all.filter(o=>!p.rules.some(r=>broken(p,o,r)));
  assert(ok.length>0,`${id}: 正解がない`);
  // どのしめきりでも、正解と最初の並びの正誤が変わらない
@@ -21,7 +22,7 @@ for(const q of PUZZLES){
   assert(ok.every(o=>!x.rules.some(r=>broken(x,o,r))&&starts(x,o)[0]>=6*60),`${id}: しめきり ${g} で正解がくずれる`);
   assert(x.rules.some(r=>broken(x,ks,r)),`${id}: 最初の並びが正解`)}
  let n='';
- if(p.lv>=2){const loose=all.filter(o=>!p.rules.some(r=>['by','from'].includes(r[0])?false:r[0]==='wait'?o.indexOf(r[1])>o.indexOf(r[2]):broken(p,o,r)));
+ if(p.lv>=2){const loose=all.filter(o=>!p.rules.some(r=>TIMED.includes(r[0])?false:r[0]==='wait'?o.indexOf(r[1])>o.indexOf(r[2]):broken(p,o,r)));
   assert(loose.length>=ok.length*2,`${id}: 時間を考えなくても解ける (${loose.length} -> ${ok.length})`);n=` (時間を考えないと ${loose.length}通り)`}
  console.log(`${LEVELS[p.lv].name} / ${p.title}: 正解 ${ok.length}通り${n}`);
 }

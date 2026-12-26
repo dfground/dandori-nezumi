@@ -18,7 +18,7 @@ URL = f"http://127.0.0.1:{srv.server_port}/index.html"
 SOL = json.loads(subprocess.check_output(["node", "-e", """
 const {PUZZLES,goals,make,starts,broken}=require('./puzzles.js');
 const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
-console.log(JSON.stringify(PUZZLES.map(q=>{const p=make(q,q.goal[0],String),o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,goal:p.goal,goals:goals(q),o,s:starts(p,o)}})))"""], cwd=ROOT))
+console.log(JSON.stringify(PUZZLES.map(q=>{const p=make(q,q.goal[0],String),o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,fixed:Object.keys(p.fixed),goal:p.goal,goals:goals(q),o,s:starts(p,o)}})))"""], cwd=ROOT))
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
@@ -49,6 +49,9 @@ with sync_playwright() as pw:
         def settime(i, t):
             t %= 720; pg.click(f'[data-c="{i}"]'); pg.click(f'#dial [data-v="{t // 60}"]'); pg.click(f'#dial [data-v="{t % 60 // 5}"]'); pg.clock.run_for(500); pg.wait_for_selector("#pick", state="hidden")
         def up(k, i):
+            if k in pg.evaluate("[...document.querySelectorAll('.blk.fix')].map(e=>e.dataset.k)"):
+                while order().index(k) > i: pg.press(f'.blk[data-k="{order()[order().index(k) - 1]}"]', "ArrowDown")  # 前のブロックを後ろへ送る
+                return
             while order().index(k) > i: pg.press(f'.blk[data-k="{k}"]', "ArrowUp")
         def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
         def goal(n):
@@ -57,6 +60,11 @@ with sync_playwright() as pw:
             assert len(g) == 1, (SOL[n]["id"], a, m); return g[0]
         def solve(n, wrong=False):
             x = SOL[n]; shift = goal(n) - x["goal"]
+            assert pg.inner_text("#aim")
+            for k in x["fixed"]:  # 固定ブロックは、指でも矢印キーでも動かない
+                was = order(); el = pg.locator(f'.blk[data-k="{k}"]'); el.scroll_into_view_if_needed(); r = el.bounding_box()
+                pg.mouse.move(r["x"] + 60, r["y"] + 30); pg.mouse.down(); pg.mouse.move(r["x"] + 60, r["y"] - 150, steps=4); pg.mouse.up()
+                pg.press(f'.blk[data-k="{k}"]', "ArrowUp"); pg.press(f'.blk[data-k="{k}"]', "ArrowDown"); assert order() == was
             assert pg.locator("[data-c]").count() == 0 and "段取りできた" in pg.inner_text("#ok")
             pg.click("#ok"); first = pg.inner_text("#say"); assert "合格" not in first and pg.locator("#rules .ng").count() == 1, first
             for i, k in enumerate(x["o"]):
@@ -67,9 +75,12 @@ with sync_playwright() as pw:
             pg.press(f'.blk[data-k="{x["o"][0]}"]', "ArrowDown"); assert order() == x["o"]  # 合格後は動かない
             pg.click("#ok"); assert "「?」" in pg.inner_text("#say"); look(x["id"] + "_time")
             # ブロックと、その開始時刻の欄が同じ高さにある
-            gap = pg.evaluate("[...document.querySelectorAll('.blk')].map(b=>{const c=document.querySelector(`[data-c='${b.style.getPropertyValue('--i').trim()}']`),r=b.getBoundingClientRect(),q=c.getBoundingClientRect();return Math.abs(r.top+r.height/2-q.top-q.height/2)})")
+            gap = pg.evaluate("[...document.querySelectorAll('.blk')].map(b=>{const c=document.querySelector('#times').children[+b.style.getPropertyValue('--i')].firstElementChild,r=b.getBoundingClientRect(),q=c.getBoundingClientRect();return Math.abs(r.top+r.height/2-q.top-q.height/2)})")
             assert max(gap) < 2, (name, x["id"], gap)
-            for i, t in enumerate(x["s"]): settime(i, t + shift + (5 if wrong and i == 0 else 0))
+            for i, t in enumerate(x["s"]):
+                if x["o"][i] in x["fixed"]:
+                    h = (t + shift) // 60 % 12 or 12; assert pg.inner_text("#times .cell >> nth=%d" % i).startswith(f"{h}:{(t + shift) % 60:02d}")
+                else: settime(i, t + shift + (5 if wrong and i == 0 else 0))
             if wrong:
                 pg.click("#ok"); assert "始めるのは何時" in pg.inner_text("#say"), pg.inner_text("#say"); look(x["id"] + "_wrong"); settime(0, x["s"][0] + shift)
             pg.click("#ok"); assert pg.is_visible("#win"), pg.inner_text("#say")
@@ -90,6 +101,12 @@ with sync_playwright() as pw:
             for _ in range(8): pg.click(f'[data-p="{n}"]'); seen.append(goal(n)); pg.click("#back")
             assert all(a != b for a, b in zip(seen, seen[1:])), seen
         pg.click('[data-p="9"]'); solve(9)
+        # 固定ブロックの前後の時間が合わない順番も止まる。前のブロックを指で後ろへ運べる
+        pg.click("#hm"); pg.click(f'[data-p="{full.index("parcel")}"]')
+        for i, k in enumerate(["asa", "ki", "uke", "ake", "sou", "hana"]): up(k, i)
+        pg.click("#ok"); assert "多すぎて" in pg.inner_text("#say"), pg.inner_text("#say"); look("fix_ng")
+        drag("hana", 0); assert order() == ["hana", "asa", "ki", "uke", "ake", "sou"]
+        pg.click("#ok"); assert "合格" in pg.inner_text("#say"); pg.click("#back"); pg.click('[data-p="9"]'); solve(9)
         # 時刻の条件に合わない順番は、段取りの採点で止まる
         pg.click("#hm"); pg.click(f'[data-p="{full.index("trash")}"]')
         for i, k in enumerate(["asa", "ha", "nimo", "ki", "gomi"]): up(k, i)
