@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 時計とねずみの耳。108dp の安全領域(中央66dp)に収める -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#B5562A" android:pathData="M27,37 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z M61,37 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" />
+    <path android:fillColor="#F7B79A" android:pathData="M31,37 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z M65,37 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 Z" />
+    <path android:fillColor="#2450C4" android:pathData="M28,58 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M33,58 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z" />
+    <path android:strokeColor="#14275C" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,58 L44,52" />
+    <path android:strokeColor="#E5401C" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M54,58 L54,42" />
+    <path android:fillColor="#14275C" android:pathData="M51,58 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+</vector>

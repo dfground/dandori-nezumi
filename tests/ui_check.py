@@ -1,0 +1,91 @@
+"""画面の確認。実行: python3 tests/ui_check.py [画像の保存先]
+エラーがないこと、見切れないこと、全問を解けること、記録が守られることを見る。"""
+import functools, http.server, json, os, subprocess, sys, threading
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "../app/src/main/assets")
+OUT = sys.argv[1] if len(sys.argv) > 1 else None
+KEY = "dandori.done.v1"
+
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_port}/index.html"
+
+SOL = json.loads(subprocess.check_output(["node", "-e", """
+const {PUZZLES,starts,broken}=require('./puzzles.js');
+const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
+console.log(JSON.stringify(PUZZLES.map(p=>{const o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,goal:p.goal,o,s:starts(p,o)}})))"""], cwd=ROOT))
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
+    for name, w, h in [("phone", 360, 740), ("portrait", 800, 1232), ("landscape", 1280, 752)]:
+        ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", has_touch=True)
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.location.get("url", "") else None)
+        cdp = ctx.new_cdp_session(pg)
+
+        def look(tag):
+            over = pg.evaluate("""() => [...document.querySelectorAll('main *,.ov *')].filter(e => e.getClientRects().length && !e.closest('svg') && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1 || (e.matches('button,.cell') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)))).map(e => e.outerHTML.slice(0, 90))""")
+            assert not over, (name, tag, over)
+            assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), (name, tag)
+            if OUT: pg.screenshot(path=f"{OUT}/{name}_{tag}.png")
+        def order(): return pg.evaluate("[...document.querySelectorAll('.blk')].sort((a,b)=>a.style.getPropertyValue('--i')-b.style.getPropertyValue('--i')).map(e=>e.dataset.k)")
+        def touch(kind, y=None): cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if y is None else [{"x": x0, "y": y}]})
+        def drag(k, i):
+            """指で1つずつ上へ動かす(画面外の行き先にも届くように)"""
+            global x0
+            while order().index(k) > i:
+                j = order().index(k); el = pg.locator(f'.blk[data-k="{k}"]')
+                pg.evaluate("k => document.querySelector(`.blk[data-k='${k}']`).scrollIntoView({block:'center'})", k)
+                pg.wait_for_function("k=>{const e=document.querySelector(`.blk[data-k='${k}']`);return !e.classList.contains('drag')}", arg=k)
+                r = el.bounding_box(); x0 = r["x"] + 60; y = r["y"] + r["height"] / 2; step = pg.evaluate("document.querySelector('#lane').offsetHeight") / len(order())
+                touch("touchStart", y); touch("touchMove", y - step * .5); touch("touchMove", y - step); touch("touchEnd")
+                assert order().index(k) == j - 1, (name, k, order())
+        def settime(i, t):
+            t %= 720; pg.click(f'[data-c="{i}"]'); pg.click(f'#dial [data-v="{t // 60}"]'); pg.click(f'#dial [data-v="{t % 60 // 5}"]'); pg.wait_for_selector("#pick", state="hidden")
+        def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
+        def solve(n, shift=0, wrong=False):
+            x = SOL[n]
+            for i, k in enumerate(x["o"]): drag(k, i)
+            assert order() == x["o"]
+            pg.click("#ok"); assert "順番はいい" in pg.inner_text("#say")
+            for i, t in enumerate(x["s"]): settime(i, t + shift + (5 if wrong and i == 0 else 0))
+            if wrong:
+                pg.click("#ok"); assert "始めるのは何時" in pg.inner_text("#say"), pg.inner_text("#say"); look(x["id"] + "_wrong"); settime(0, x["s"][0] + shift)
+            pg.click("#ok"); assert pg.is_visible("#win"), pg.inner_text("#say")
+
+        pg.goto(URL); look("home"); assert saved() is None
+        for n, x in enumerate(SOL):
+            pg.click(f'[data-p="{n}"]'); look(x["id"]); solve(n, wrong=True); look(x["id"] + "_win"); pg.click("#hm")
+        full = [x["id"] for x in SOL]
+        assert json.loads(saved()) == {"v": 1, "ids": full}
+        pg.reload(); assert pg.locator('[aria-label="できた"]').count() == len(SOL); look("home_done")
+        # 2回目は時刻がずれ、ずれた時刻で正解になる
+        pg.click('[data-p="9"]'); t = pg.inner_text("#ttl").split("\n")[1].split("に")[0].split(":")
+        sh = int(t[0]) * 60 + int(t[1]) - SOL[9]["goal"]; assert sh and abs(sh) <= 30, sh
+        solve(9, sh)
+        # 戻るボタン
+        assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
+        pg.click('[data-p="0"]'); pg.click('[data-c="0"]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
+        assert pg.evaluate("appBack()") and pg.is_visible("#home")
+        # 書き出しと取り込み
+        pg.click("#goAdult"); pg.click("#copy"); text = pg.input_value("#io"); assert json.loads(text)["ids"] == full; look("adult")
+        for bad in ("こわれた", "{}", '{"v":1,"ids":[1]}'):
+            pg.fill("#io", bad); pg.click("#take"); assert "読み取れません" in pg.inner_text("#ioMsg"); assert saved() == text
+        pg.evaluate("localStorage.clear()"); pg.reload(); pg.click("#goAdult"); pg.fill("#io", text); pg.click("#take")
+        assert "12問" in pg.inner_text("#ioMsg") and saved() == text
+        # 読めない記録は、遊んでも上書きしない。取り込むと元データを別に残して再開する
+        broken = text[:-4]
+        pg.evaluate("([k,v]) => localStorage.setItem(k,v)", [KEY, broken]); pg.reload(); assert pg.is_visible("#homeWarn"); look("broken")
+        pg.click('[data-p="0"]'); solve(0); pg.click("#hm"); assert saved() == broken
+        pg.click("#goAdult"); pg.click("#copy"); assert pg.input_value("#io") == broken
+        pg.fill("#io", text); pg.click("#take"); assert sorted(json.loads(saved())["ids"]) == sorted(full)
+        assert pg.evaluate("localStorage.getItem('dandori.done.broken')") == broken
+        pg.click("#adultBack"); assert pg.is_hidden("#homeWarn")
+        assert not errs, (name, errs)
+        print(name, "OK"); ctx.close()
+    b.close()
