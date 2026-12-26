@@ -9,6 +9,10 @@
 
 https://github.com/dfground/dandori-nezumi/releases/latest/download/dandori-nezumi.apk
 
+カメラでこのQRコードを読み取っても、同じリンクが開きます。
+
+<img src="docs/latest-apk-qr.png" width="240" alt="最新版APKのQRコード">
+
 ## 記録の書き出しと取り込み
 
 最初の画面の「おとなの人へ」で、「できた」の記録を文字として書き出し、取り込めます。

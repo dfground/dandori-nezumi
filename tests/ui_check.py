@@ -15,9 +15,9 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{srv.server_port}/index.html"
 
 SOL = json.loads(subprocess.check_output(["node", "-e", """
-const {PUZZLES,starts,broken}=require('./puzzles.js');
+const {PUZZLES,goals,make,starts,broken}=require('./puzzles.js');
 const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
-console.log(JSON.stringify(PUZZLES.map(p=>{const o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,goal:p.goal,o,s:starts(p,o)}})))"""], cwd=ROOT))
+console.log(JSON.stringify(PUZZLES.map(q=>{const p=make(q,q.goal[0],String),o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,goal:p.goal,goals:goals(q),o,s:starts(p,o)}})))"""], cwd=ROOT))
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
@@ -48,10 +48,17 @@ with sync_playwright() as pw:
         def settime(i, t):
             t %= 720; pg.click(f'[data-c="{i}"]'); pg.click(f'#dial [data-v="{t // 60}"]'); pg.click(f'#dial [data-v="{t % 60 // 5}"]'); pg.wait_for_selector("#pick", state="hidden")
         def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
-        def solve(n, shift=0, wrong=False):
-            x = SOL[n]
+        def goal(n):
+            """画面のしめきりを読み、現実的な範囲に入っているか見る"""
+            a, m = map(int, pg.inner_text("#endCell b").split(":")); g = [t for t in SOL[n]["goals"] if t % 720 == (a * 60 + m) % 720]
+            assert len(g) == 1, (SOL[n]["id"], a, m); return g[0]
+        def solve(n, wrong=False):
+            x = SOL[n]; shift = goal(n) - x["goal"]
             for i, k in enumerate(x["o"]): drag(k, i)
             assert order() == x["o"]
+            # ブロックと、その開始時刻の欄が同じ高さにある
+            gap = pg.evaluate("[...document.querySelectorAll('.blk')].map(b=>{const c=document.querySelector(`[data-c='${b.style.getPropertyValue('--i').trim()}']`),r=b.getBoundingClientRect(),q=c.getBoundingClientRect();return Math.abs(r.top+r.height/2-q.top-q.height/2)})")
+            assert max(gap) < 2, (name, x["id"], gap)
             pg.click("#ok"); assert "順番はいい" in pg.inner_text("#say")
             for i, t in enumerate(x["s"]): settime(i, t + shift + (5 if wrong and i == 0 else 0))
             if wrong:
@@ -64,10 +71,12 @@ with sync_playwright() as pw:
         full = [x["id"] for x in SOL]
         assert json.loads(saved()) == {"v": 1, "ids": full}
         pg.reload(); assert pg.locator('[aria-label="できた"]').count() == len(SOL); look("home_done")
-        # 2回目は時刻がずれ、ずれた時刻で正解になる
-        pg.click('[data-p="9"]'); t = pg.inner_text("#ttl").split("\n")[1].split("に")[0].split(":")
-        sh = int(t[0]) * 60 + int(t[1]) - SOL[9]["goal"]; assert sh and abs(sh) <= 30, sh
-        solve(9, sh)
+        # しめきりは開くたびに変わる
+        for n in range(len(SOL)):
+            seen = []
+            for _ in range(8): pg.click(f'[data-p="{n}"]'); seen.append(goal(n)); pg.click("#back")
+            assert all(a != b for a, b in zip(seen, seen[1:])), seen
+        pg.click('[data-p="9"]'); solve(9)
         # 戻るボタン
         assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
         pg.click('[data-p="0"]'); pg.click('[data-c="0"]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
