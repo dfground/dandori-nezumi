@@ -18,7 +18,7 @@ URL = f"http://127.0.0.1:{srv.server_port}/index.html"
 SOL = json.loads(subprocess.check_output(["node", "-e", """
 const {PUZZLES,goals,make,starts,broken}=require('./puzzles.js');
 const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
-console.log(JSON.stringify(PUZZLES.map(q=>{const p=make(q,q.goal[0],String),o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,fixed:Object.keys(p.fixed),goal:p.goal,goals:goals(q),o,s:starts(p,o)}})))"""], cwd=ROOT))
+console.log(JSON.stringify(PUZZLES.map(q=>{const p=make(q,q.goal[0],String),o=perm(Object.keys(p.tasks)).find(o=>!p.rules.some(r=>broken(p,o,r)));return{id:p.id,fixed:Object.keys(p.fixed),mins:o.map(k=>p.tasks[k][1]),goal:p.goal,goals:goals(q),o,s:starts(p,o)}})))"""], cwd=ROOT))
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
@@ -46,8 +46,18 @@ with sync_playwright() as pw:
                 r = el.bounding_box(); x0 = r["x"] + 60; y = r["y"] + r["height"] / 2; step = pg.evaluate("document.querySelector('#lane').offsetHeight") / len(order())
                 touch("touchStart", y); touch("touchMove", y - step * .5); touch("touchMove", y - step); touch("touchEnd")
                 assert order().index(k) == j - 1, (name, k, order())
-        def settime(i, t):
-            t %= 720; pg.click(f'[data-c="{i}"]'); pg.click(f'#dial [data-v="{t // 60}"]'); pg.click(f'#dial [data-v="{t % 60 // 5}"]'); pg.clock.run_for(500); pg.wait_for_selector("#pick", state="hidden")
+        def settime(i, minutes, wrong=False):
+            assert pg.locator("[data-c]").count() == 1  # 入れられるのは1つだけ
+            pg.click(f'[data-c="{i}"]')
+            if wrong:
+                pg.click("#pok"); assert "10分が" in pg.inner_text("#pm") and pg.is_visible("#pick")
+                for _ in range(5): pg.click("#mb")
+                assert pg.is_disabled("#mb"); pg.click("#pok"); assert "10分が" in pg.inner_text("#pm"); look(f"pick_wrong{i}")
+                for _ in range(5): pg.click("#mf")
+                assert pg.is_disabled("#mf")
+            for _ in range(minutes // 10): pg.click("#mb")
+            if wrong: look(f"pick{i}")
+            pg.click("#pok"); pg.wait_for_selector("#pick", state="hidden")
         def up(k, i):
             if k in pg.evaluate("[...document.querySelectorAll('.blk.fix')].map(e=>e.dataset.k)"):
                 while order().index(k) > i: pg.press(f'.blk[data-k="{order()[order().index(k) - 1]}"]', "ArrowDown")  # 前のブロックを後ろへ送る
@@ -68,30 +78,30 @@ with sync_playwright() as pw:
             assert pg.locator("[data-c]").count() == 0 and "段取りできた" in pg.inner_text("#ok")
             pg.click("#ok"); first = pg.inner_text("#say"); assert "合格" not in first and pg.locator("#rules .ng").count() == 1, first
             for i, k in enumerate(x["o"]):
-                if x["id"] in ("bath", "stars"): drag(k, i)  # 指でのドラッグ。残りは矢印キーで速く並べる
+                if x["id"] in ("entry", "hotwater"): drag(k, i)  # 指でのドラッグ。残りは矢印キーで速く並べる
                 else: up(k, i)
             assert order() == x["o"]
             pg.click("#ok"); assert "段取りは合格" in pg.inner_text("#say") and "予定立てた" in pg.inner_text("#ok")
             pg.press(f'.blk[data-k="{x["o"][0]}"]', "ArrowDown"); assert order() == x["o"]  # 合格後は動かない
-            pg.click("#ok"); assert "「?」" in pg.inner_text("#say"); look(x["id"] + "_time")
+            pg.click("#ok"); assert "「?」" in pg.inner_text("#say") and pg.is_hidden("#win"); look(x["id"] + "_time")
             # ブロックと、その開始時刻の欄が同じ高さにある
             gap = pg.evaluate("[...document.querySelectorAll('.blk')].map(b=>{const c=document.querySelector('#times').children[+b.style.getPropertyValue('--i')].firstElementChild,r=b.getBoundingClientRect(),q=c.getBoundingClientRect();return Math.abs(r.top+r.height/2-q.top-q.height/2)})")
             assert max(gap) < 2, (name, x["id"], gap)
-            for i, t in enumerate(x["s"]):
-                if x["o"][i] in x["fixed"]:
-                    h = (t + shift) // 60 % 12 or 12; assert pg.inner_text("#times .cell >> nth=%d" % i).startswith(f"{h}:{(t + shift) % 60:02d}")
-                else: settime(i, t + shift + (5 if wrong and i == 0 else 0))
-            if wrong:
-                pg.click("#ok"); assert "始めるのは何時" in pg.inner_text("#say"), pg.inner_text("#say"); look(x["id"] + "_wrong"); settime(0, x["s"][0] + shift)
+            def shown(i, t):
+                h = (t + shift) // 60 % 12 or 12; assert pg.inner_text("#times .cell >> nth=%d" % i).startswith(f"{h}:{(t + shift) % 60:02d}"), (x["id"], i)
+            for i in reversed(range(len(x["s"]))):  # 下から1つずつ
+                if x["o"][i] not in x["fixed"]: settime(i, x["mins"][i], wrong)
+                shown(i, x["s"][i])
             pg.click("#ok"); assert pg.is_visible("#win"), pg.inner_text("#say")
 
         pg.goto(URL); look("home"); assert saved() is None
         # 最初の版の記録が、そのまま読める
         old = json.dumps({"v": 1, "ids": V1}, separators=(",", ":")); pg.evaluate("([k,v]) => localStorage.setItem(k,v)", [KEY, old]); pg.reload()
-        assert pg.locator('[aria-label="できた"]').count() == 12 and pg.is_hidden("#homeWarn") and saved() == old
+        assert pg.locator('[aria-label="できた"]').count() == 0 and pg.is_hidden("#homeWarn") and saved() == old
+        pg.click('[data-p="0"]'); solve(0); assert json.loads(saved())["ids"] == V1 + [SOL[0]["id"]]  # 前の記録を消さない
         pg.evaluate("localStorage.clear()"); pg.reload()
         for n, x in enumerate(SOL):
-            pg.click(f'[data-p="{n}"]'); look(x["id"]); solve(n, wrong=n % 6 == 0); look(x["id"] + "_win"); pg.click("#hm")
+            pg.click(f'[data-p="{n}"]'); look(x["id"]); solve(n, wrong=n in (3, 7)); look(x["id"] + "_win"); pg.click("#hm")
         full = [x["id"] for x in SOL]
         assert json.loads(saved()) == {"v": 1, "ids": full}
         pg.reload(); assert pg.locator('[aria-label="できた"]').count() == len(SOL); look("home_done")
@@ -100,22 +110,20 @@ with sync_playwright() as pw:
             seen = []
             for _ in range(8): pg.click(f'[data-p="{n}"]'); seen.append(goal(n)); pg.click("#back")
             assert all(a != b for a, b in zip(seen, seen[1:])), seen
-        pg.click('[data-p="9"]'); solve(9)
         # 固定ブロックの前後の時間が合わない順番も止まる。前のブロックを指で後ろへ運べる
-        pg.click("#hm"); pg.click(f'[data-p="{full.index("parcel")}"]')
-        for i, k in enumerate(["asa", "ki", "uke", "ake", "sou", "hana"]): up(k, i)
+        n = full.index("call"); pg.click(f'[data-p="{n}"]')
+        for i, k in enumerate(["asa", "den", "ki", "oni"]): up(k, i)
         pg.click("#ok"); assert "多すぎて" in pg.inner_text("#say"), pg.inner_text("#say"); look("fix_ng")
-        drag("hana", 0); assert order() == ["hana", "asa", "ki", "uke", "ake", "sou"]
-        pg.click("#ok"); assert "合格" in pg.inner_text("#say"); pg.click("#back"); pg.click('[data-p="9"]'); solve(9)
-        # 時刻の条件に合わない順番は、段取りの採点で止まる
-        pg.click("#hm"); pg.click(f'[data-p="{full.index("trash")}"]')
-        for i, k in enumerate(["asa", "ha", "nimo", "ki", "gomi"]): up(k, i)
-        pg.click("#ok"); assert "間に合わない" in pg.inner_text("#say"), pg.inner_text("#say"); look("late")
-        pg.click("#back"); pg.click('[data-p="9"]'); solve(9)
-        assert pg.is_visible("#nx"); pg.click("#nx"); assert pg.is_visible("#play")
+        drag("ki", 0); assert order() == ["ki", "asa", "den", "oni"]
+        pg.click("#ok"); assert "合格" in pg.inner_text("#say"); pg.click("#back")
+        # 待ち時間が足りない順番も止まる
+        pg.click(f'[data-p="{full.index("hotwater")}"]')
+        for i, k in enumerate(["soro", "arau", "ha", "furo"]): up(k, i)
+        pg.click("#ok"); assert "お湯がまだ" in pg.inner_text("#say"); look("wait_ng"); pg.click("#back")
+        pg.click('[data-p="1"]'); solve(1); assert pg.is_visible("#nx"); pg.click("#nx"); assert pg.is_visible("#play")
         # 戻るボタン
         assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
-        pg.click('[data-p="0"]'); [up(k, i) for i, k in enumerate(SOL[0]["o"])]; pg.click("#ok"); pg.click('[data-c="0"]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
+        pg.click('[data-p="0"]'); [up(k, i) for i, k in enumerate(SOL[0]["o"])]; pg.click("#ok"); pg.click('[data-c]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
         assert pg.evaluate("appBack()") and pg.is_visible("#home")
         # 書き出しと取り込み
         pg.click("#goAdult"); pg.click("#copy"); text = pg.input_value("#io"); assert json.loads(text)["ids"] == full; look("adult")
