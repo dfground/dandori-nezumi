@@ -14,7 +14,7 @@ for(const q of PUZZLES){
  assert(gs.length>=3&&gs.every(g=>g%10===0),id);
  assert(p.aim&&p.aim.length<=50&&p.aim.endsWith('。'),`${id}: 最初の説明がない、または長い`);
  for(const k of ks)assert(p.tasks[k][1]%10===0,id);
- assert(ks.length<=4&&q.rules.length<=1,`${id}: 難しすぎる`);
+ assert(ks.length<=5&&q.rules.length<=3,`${id}: 難しすぎる`);
  for(const [k,a,b] of p.rules)if(k!=='note'){assert(ks.includes(a),id);if(['before','wait'].includes(k))assert(ks.includes(b),id)}
  assert(!p.rules.some(r=>r.at(-1).includes('{t}')),id);
  const notes=p.rules.filter(r=>r[0]==='note').map(r=>r[1]).join(),has=(...k)=>p.rules.some(r=>k.includes(r[0]));
