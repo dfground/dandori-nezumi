@@ -34,7 +34,6 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .lv div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
 .lv button{background:var(--blue);color:#fff;border-radius:14px;min-height:56px;padding:8px 14px;text-align:left;font-weight:800;box-shadow:0 4px 0 var(--deep);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lv button svg{flex:none}
-.lv:last-child{background:var(--ink);color:#fff}.lv:last-child button{background:var(--red);box-shadow:0 4px 0 #a52a0e}
 #foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
 #goAdult{background:none;min-height:48px;padding:0 8px;text-decoration:underline}
 .warn{background:var(--red);color:#fff;font-weight:800;border-radius:14px;padding:10px 14px;margin-top:12px}
@@ -77,18 +76,17 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .lab{display:flex;align-items:center;justify-content:flex-end;font-weight:800;padding-right:6px}
 .cell{padding:4px 0 4px 10px;display:flex}
 .cell button,.cell span{width:100%;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:var(--w);border:3px dashed #8fa3d8;font-size:13px}
-.cell b{font-size:22px}.cell .in{border-style:solid;border-color:var(--blue)}
-.cell .ng{border:3px solid var(--red);color:var(--red);animation:sh .4s}
-.cell span{background:var(--ink);color:#fff;border:0}
+.cell b{font-size:22px}.cell button{border:4px solid var(--red)}
+.cell span{background:var(--ink);color:#fff;border:0}.cell .in{background:var(--w);color:var(--ink);border:3px solid var(--blue)}
 #lane{height:calc(var(--h)*var(--n));position:relative;grid-column:1;background:repeating-linear-gradient(#0000 0 4px,#f1bd1c 4px calc(var(--h) - 4px),#0000 calc(var(--h) - 4px) var(--h));border-radius:14px}
 #times{height:calc(var(--h)*var(--n));grid-column:2}#times .cell{height:var(--h)}
 .blk{position:absolute;left:0;right:0;top:4px;height:calc(var(--h) - 8px);background:var(--blue);color:#fff;border-radius:14px;box-shadow:inset 0 -4px 0 var(--deep);touch-action:none;display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 8px;align-content:center;align-items:center;padding:0 10px 4px 10px;text-align:left;transition:transform .18s;cursor:grab;transform:translateY(calc(var(--h)*var(--i)))}
 .blk strong{line-height:1.15;font-size:16px}.blk em{font-style:normal;font-weight:800;color:var(--bg);white-space:nowrap}
-.blk i{grid-column:2/4;display:flex;gap:3px}.blk i u{width:12px;height:7px;border-radius:2px;background:var(--bg)}
+.blk i{grid-column:2/4;display:flex;gap:3px}.blk i u,#pt u{width:26px;height:10px;border-radius:3px;background:var(--bg)}
 .blk>svg{grid-row:1/3}
 .blk.drag{transition:none;z-index:5;box-shadow:0 10px 18px #14275c66,inset 0 -4px 0 var(--deep);cursor:grabbing}
 .blk.ng{background:var(--red);box-shadow:inset 0 -4px 0 #a52a0e;animation:shb .4s}
-@keyframes sh{25%{translate:-5px}75%{translate:5px}}@keyframes shb{25%{translate:-5px}75%{translate:5px}}
+@keyframes shb{25%{translate:-5px}75%{translate:5px}}
 #play footer{background:var(--ink);color:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:22px 22px 0 0}
 #say{min-height:4.500em;display:flex;align-items:center;font-size:15px}
 #ok{padding:0 18px;white-space:nowrap}
@@ -98,7 +96,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .cell i{width:100%;border-radius:14px;border:3px dashed #d9a514}
 .blk.fix{background:var(--ink);box-shadow:inset 0 -4px 0 #0a1638;touch-action:auto;cursor:default}.blk.fix.ng{background:var(--red)}
 .lock .blk{touch-action:auto;cursor:default}.lock .blk:not(.fix)>svg{visibility:hidden}
-@media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:22px;height:12px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules,#steps{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#aim{font-size:24px}#say{font-size:19px}}
+@media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:44px;height:15px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules,#steps{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#aim{font-size:24px}#say{font-size:19px}}
 </style>
 <main id="play" hidden>
  <header><button id="back" aria-label="お題えらびに もどる"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M14 3L6 11l8 8" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 id="ttl"></h1><svg id="gclk" width="56" height="56" viewBox="-50 -50 100 100" aria-hidden="true"></svg></header>
@@ -112,17 +110,20 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .ov{position:fixed;inset:0;background:#14275cd9;display:grid;place-items:center;padding:12px;z-index:20;overflow:auto}
 .ov .sub,#adult .sub{background:#e6ebfa}.ov>div{background:var(--w);border-radius:26px;padding:16px;width:min(100%,400px);text-align:center}
 #ph{font-weight:800}
-#dig{font-size:40px;font-weight:800;line-height:1.2;display:flex;justify-content:center;align-items:center}
-#dig button{background:none;min-width:76px;min-height:52px;border-radius:12px}#dig .on{background:var(--bg)}
-#dial{width:min(100%,330px);display:block;margin:6px auto;touch-action:manipulation}
-#dial g[role=button]{cursor:pointer;outline-offset:-4px}
-#dial text{font-weight:800;font-size:21px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#pt{display:flex;gap:4px;justify-content:center;margin:6px 0}#pt u{border:2px solid var(--ink);height:16px;width:36px}
+#dig{font-size:44px;font-weight:800;line-height:1.2}
+#dial{width:min(80%,270px);display:block;margin:4px auto 10px}
+#dial text{font-weight:800;font-size:22px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+#mv{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mv button{background:var(--blue);color:#fff;font-weight:800;font-size:18px;min-height:56px;border-radius:14px;box-shadow:0 4px 0 var(--deep)}
+#mv button:disabled{opacity:.35}
+#pm{min-height:3em;display:grid;place-items:center;font-weight:800;color:var(--red);margin:6px 0}
+#pb{display:grid;gap:12px}#px{min-height:44px;background:none;text-decoration:underline}
 #wc{width:min(70%,220px)}#wt{font-size:38px;font-weight:800;line-height:1.2}#wn{font-size:19px;font-weight:800;min-height:1.600em}
 #tl{display:flex;gap:3px;margin-top:46px;position:relative}#tl i{height:18px;border-radius:5px;background:#c9d2ea}#tl i.on{background:var(--blue)}
 #tl svg{position:absolute;top:-38px;width:54px;height:36px;margin-left:-40px;left:0}
 #wb{display:grid;gap:14px;margin:18px 0 6px}
 </style>
-<div class="ov" id="pick" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div><p id="ph"></p><div id="dig"><button id="dh" aria-label="何時をえらぶ"></button>:<button id="dm" aria-label="何分をえらぶ"></button></div><svg id="dial" viewBox="-130 -130 260 260"></svg><button class="go sub" id="px">やめる</button></div></div>
+<div class="ov" id="pick" role="dialog" aria-modal="true" aria-labelledby="ph" hidden><div><p id="ph"></p><p id="pt" aria-hidden="true"></p><p id="dig"></p><svg id="dial" viewBox="-130 -130 260 260" aria-hidden="true"></svg><div id="mv"><button id="mb">10分もどす</button><button id="mf">10分すすめる</button></div><p id="pm" role="status"></p><div id="pb"><button class="go" id="pok">これにする</button><button id="px">やめる</button></div></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-label="せいかい" hidden><div><svg id="wc" viewBox="-50 -50 100 100"></svg><p id="wt"></p><p id="wn"></p><div id="tl"></div><div id="wb"><button class="go" id="nx">つぎのお題</button><button class="go sub" id="hm">お題をえらぶ</button></div></div></div>
 
 <script src="puzzles.js"></script>
@@ -159,7 +160,7 @@ function open(i){
  $('ttl').innerHTML=`${p.title}<br>${f(p.goal)}に${p.end}`;$('gclk').innerHTML=clock(p.goal);
  $('aim').textContent=p.aim;$('rules').innerHTML=p.rules.map(r=>`<li>${r.at(-1)}</li>`).join('');
  $('board').style.setProperty('--n',ord.length);
- $('lane').innerHTML=ord.map(k=>`<button class="blk${k in p.fixed?' fix':''}" data-k="${k}">${k in p.fixed?'<svg width="16" height="22" viewBox="0 0 16 22" role="img" aria-label="動かせない"><path d="M4 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffd23f" stroke-width="2.500"/><rect x="1" y="10" width="14" height="11" rx="2" fill="#ffd23f"/></svg>':`<svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg>`}<strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/5)}</i></button>`).join('');
+ $('lane').innerHTML=ord.map(k=>`<button class="blk${k in p.fixed?' fix':''}" data-k="${k}">${k in p.fixed?'<svg width="16" height="22" viewBox="0 0 16 22" role="img" aria-label="動かせない"><path d="M4 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffd23f" stroke-width="2.500"/><rect x="1" y="10" width="14" height="11" rx="2" fill="#ffd23f"/></svg>':`<svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg>`}<strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/10)}</i></button>`).join('');
  place();setStep(1);say('ブロックを動かして、やる順番を決めよう。');show('play');$('mid').scrollTop=0;
 }
 function setStep(n){step=n;[...$('steps').children].forEach((e,i)=>{e.className=i+1===n?'on':'';e.ariaCurrent=i+1===n?'step':null});
@@ -167,9 +168,10 @@ function setStep(n){step=n;[...$('steps').children].forEach((e,i)=>{e.className=
 const say=t=>$('say').textContent=t;
 const place=()=>{for(const b of $('lane').children)b.style.setProperty('--i',ord.indexOf(b.dataset.k));cells()};
 function clearNG(){document.querySelectorAll('#play .ng').forEach(e=>e.classList.remove('ng'))}
-// ans[i] = i番目のブロックを始める時刻。同じ行の右の欄に出す
+// ans[i] = i番目のブロックを始める時刻。同じ行の右の欄に出す。入れられるのは、まだ空いている中でいちばん下の1つだけ
+const next=()=>ans.lastIndexOf(null);
 function cells(){
- $('times').innerHTML=ord.map((k,i)=>k in p.fixed?`<div class="cell"><span><b>${f(p.fixed[k])}</b>に始める</span></div>`:step===1?'<div class="cell"><i></i></div>':`<div class="cell"><button data-c="${i}" class="${ans[i]===null?'':'in'}"><b>${ans[i]===null?'?':f(ans[i])}</b>に始める</button></div>`).join('');
+ $('times').innerHTML=ord.map((k,i)=>k in p.fixed?`<div class="cell"><span><b>${f(p.fixed[k])}</b>に始める</span></div>`:step===1?'<div class="cell"><i></i></div>':ans[i]!==null?`<div class="cell"><span class="in"><b>${f(ans[i])}</b>に始める</span></div>`:i===next()?`<div class="cell"><button data-c="${i}"><b>?</b>に始める</button></div>`:'<div class="cell"><i></i></div>').join('');
  $('endLab').textContent=p.end;$('endCell').innerHTML=`<span><b>${f(p.goal)}</b>までに</span>`;
 }
 
@@ -186,19 +188,22 @@ const drop=e=>{if(!dg||e.pointerId!==dg.id)return;clearInterval(dg.t);dg.b.class
 for(const t of['pointerup','pointercancel','lostpointercapture'])$('lane').addEventListener(t,drop);
 $('lane').addEventListener('keydown',e=>{const b=e.target.closest('.blk'),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!b||!d||step===2||b.dataset.k in p.fixed)return;e.preventDefault();clearNG();const i=ord.indexOf(b.dataset.k),j=i+d;if(j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];place()});
 
-// 時刻の入力: 何時 -> 何分
+// 時刻の入力: 終わる時刻から、時計の針を10分ずつ戻す
 let pk;
-function pick(i){clearNG();const v=ans[i];pk={i,h:v===null?null:Math.floor(mod(v)/60),m:v===null?null:v%60,s:'h'};
- $('ph').textContent=`「${task(ord[i])[0]}」は、何時に始める?`;dial();$('pick').hidden=false;$('dh').focus()}
-function dial(){const{h,m,s}=pk;$('dh').textContent=h===null?'?':h||12;$('dm').textContent=m===null?'?':String(m).padStart(2,'0');
- $('dh').className=s==='h'?'on':'';$('dm').className=s==='m'?'on':'';
- const sel=s==='h'?h:m===null?null:m/5;
- $('dial').innerHTML=`<circle r="128" fill="#2450c4"/><circle r="118" fill="#fff"/>${h===null?'':hands(h*60+(m||0),1.9)}<circle r="7" fill="#14275c"/>`+twelve(i=>{const[x,y]=pt(i*30,94).split(' '),t=s==='h'?i||12:String(i*5).padStart(2,'0');return`<g role="button" tabindex="0" data-v="${i}" aria-label="${t}${s==='h'?'時':'分'}"><circle cx="${x}" cy="${y}" r="23" fill="${sel===i?'#ffd23f':'#fff3c4'}"/><text x="${x}" y="${y}">${t}</text></g>`})}
-function choose(e){const g=e.target.closest('[data-v]');if(!g||pk.end)return;const v=+g.dataset.v;
- if(pk.s==='h'){pk.h=v;pk.s='m';dial()}else{pk.m=v*5;dial();pk.end=setTimeout(()=>{ans[pk.i]=pk.h*60+pk.m;cells();$('pick').hidden=true;document.querySelector(`[data-c="${pk.i}"]`).focus()},450)}}
-$('dial').onclick=choose;$('dial').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e)}};
-$('dh').onclick=()=>{if(!pk.end){pk.s='h';dial()}};$('dm').onclick=()=>{if(!pk.end&&pk.h!==null){pk.s='m';dial()}};
-const closePick=()=>{clearTimeout(pk.end);$('pick').hidden=true};$('px').onclick=closePick;
+function pick(i){clearNG();const end=i<ord.length-1?ans[i+1]:p.goal,k=ord[i];pk={i,end,t:end};
+ $('ph').textContent=`「${task(k)[0]}」は${task(k)[1]}分。${f(end)}に終わるには、何時に始める?`;$('pt').innerHTML='<u></u>'.repeat(task(k)[1]/10);
+ $('pm').textContent='';dial();$('pick').hidden=false;$('mb').focus()}
+function dial(){const{t,end}=pk,a=t*6,n=end-t;$('dig').textContent=f(t);$('mb').disabled=n>=50;$('mf').disabled=n<=0;
+ // 戻した分を黄色で塗る
+ $('dial').innerHTML=`<circle r="128" fill="#2450c4"/><circle r="118" fill="#fff"/>${n?`<path d="M0 0L${pt(a,116)}A116 116 0 ${n>30?1:0} 1 ${pt(end*6,116)}Z" fill="#ffd23f"/>`:''}`+twelve(i=>{const[x,y]=pt(i*30,98).split(' ');return`<text x="${x}" y="${y}">${i||12}</text>`})+hands(t,2.2)+'<circle r="8" fill="#14275c"/>'}
+const move=d=>{pk.t+=d;$('pm').textContent='';dial()};
+$('mb').onclick=()=>move(-10);$('mf').onclick=()=>move(10);
+$('pok').onclick=()=>{const k=ord[pk.i],m=task(k)[1];
+ if(pk.end-pk.t!==m){$('pm').textContent=`${m}分だから、10分が${m/10}こ。時計を何回もどす?`;return}
+ ans[pk.i]=pk.t;cells();$('pick').hidden=true;const n=next();
+ if(n<0){say('ぜんぶ入ったよ。「予定立てた!」をおそう。');$('ok').focus()}
+ else{say(`いいね! つぎは${name(ord[n])}。`);const c=document.querySelector('[data-c]');c.focus();c.scrollIntoView({block:'nearest'})}};
+const closePick=()=>{$('pick').hidden=true};$('px').onclick=closePick;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').hidden)closePick()});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)pick(+c.dataset.c)});
 
@@ -206,23 +211,15 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(
 const name=k=>`「${task(k)[0]}」`;
 function checkOrder(){
  clearNG();const i=p.rules.findIndex(r=>broken(p,ord,r));
- if(i<0){ans=ord.map(k=>k in p.fixed?p.fixed[k]:null);setStep(2);$('endCell').scrollIntoView({block:'end'});return say(`段取りは合格! つぎは、始める時間を決めよう。${f(p.goal)}から、下から順に考えるといいよ。`)}
- const[k,a,b,c]=p.rules[i],st=starts(p,ord),at=x=>ord.indexOf(x);
- for(const x of['before','next','wait'].includes(k)?[a,b]:[a])$('lane').querySelector(`[data-k="${x}"]`).classList.add('ng');
+ if(i<0){ans=ord.map(k=>k in p.fixed?p.fixed[k]:null);setStep(2);$('endCell').scrollIntoView({block:'end'});return say(`段取りは合格! つぎは時間。${name(ord[next()])}の「?」をおしてね。`)}
+ const[k,a,b]=p.rules[i],st=starts(p,ord),at=x=>ord.indexOf(x);
+ for(const x of['before','wait'].includes(k)?[a,b]:[a])$('lane').querySelector(`[data-k="${x}"]`).classList.add('ng');
  const li=$('rules').children[i];li.classList.add('ng');li.scrollIntoView({block:'nearest'});
- if(k==='last'||k==='first')return say(`${name(a)}の場所を、やくそくとくらべてみよう。`);
- if(k==='wait'&&at(a)<at(b))return say(`${name(a)}と${name(b)}のあいだは、${st[at(b)]-st[at(a)]-task(a)[1]}分しかない。${c}分より短いよ。あいだにできることは?`);
- if(k==='by')return say(`${name(a)}が、${f(b)}に間に合わない。もっと前に動かせないかな?`);
- if(k==='fix')return say(`${name(a)}は${f(b)}に始まる。そのあとにやることが、${st[at(a)]<b?'多すぎて、しめきりに間に合わない':'少なくて、時間があまる'}よ。`);
- if(k==='from')return say(`${name(a)}が、${f(b)}より早く始まってしまう。もっと後ろに動かせないかな?`);
- say(`${name(a)}と${name(b)}の順番を、やくそくとくらべてみよう。`)}
-// 採点2: 時間。下から見て、最初の間違いだけを示す
-function checkTime(){
- clearNG();if(ans.includes(null))return say('「?」のところに時間を入れよう。いちばん下から考えるといいよ。');
- const st=starts(p,ord);
- for(let j=ord.length-1;j>=0;j--)if(mod(ans[j])!==mod(st[j])){const e=document.querySelector(`[data-c="${j}"]`);e.classList.add('ng');e.scrollIntoView({block:'nearest'});
-  const end=j<ord.length-1?st[j+1]:p.goal;return say(`${name(ord[j])}は${task(ord[j])[1]}分かかって、${f(end)}に終わる。では、始めるのは何時?`)}
- win(st)}
+ if(k==='wait'&&at(a)<at(b))return say(`お湯がまだたまっていないよ。${name(a)}と${name(b)}のあいだに、もっとできることは?`);
+ if(k==='fix')return say(`${name(a)}のあとにやることが、${st[at(a)]<b?'多すぎて、しめきりに間に合わない':'少なくて、時間があまる'}よ。`);
+ say(`おしい! ${p.rules[i].at(-1)}。`)}
+// 採点2: 時間。1つずつ確かめながら入れるので、ここでは全部入ったかだけを見る
+function checkTime(){if(next()>=0)return say(`${name(ord[next()])}の「?」をおして、時間を入れよう。`);win(starts(p,ord))}
 $('ok').onclick=()=>step===1?checkOrder():checkTime();
 
 // せいかい: 計画どおりに時計を進めて見せる
@@ -230,7 +227,7 @@ let raf;
 function win(st){done.add(PUZZLES[cur].id);store();const n=ord.length,tot=p.goal-st[0],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),dur=n*900;
  $('tl').innerHTML=ord.map(k=>`<i style="flex:${task(k)[1]}"></i>`).join('')+'<svg><use href="#mouse"/></svg>';$('nx').hidden=cur===PUZZLES.length-1;$('win').hidden=false;$('nx').focus();
  (function step(now){const q=calm?1:Math.max(0,Math.min(1,(now-t0)/dur)),t=st[0]+tot*q;let j=st.findLastIndex(s=>s<=t);
-  $('wc').innerHTML=clock(t);$('wt').textContent=f(q<1?Math.floor(t/5)*5:p.goal);$('wn').textContent=q<1?task(ord[j])[0]:`ぴったり! ${p.end}`;
+  $('wc').innerHTML=clock(t);$('wt').textContent=f(q<1?Math.floor(t/10)*10:p.goal);$('wn').textContent=q<1?task(ord[j])[0]:`ぴったり! ${p.end}`;
   [...$('tl').querySelectorAll('i')].forEach((e,x)=>e.classList.toggle('on',q===1||x<=j));$('tl').lastChild.style.left=`calc(40px + (100% - 54px)*${q})`;
   if(q<1)raf=requestAnimationFrame(step)})(t0)}
 $('nx').onclick=()=>{cancelAnimationFrame(raf);open(cur+1)};
