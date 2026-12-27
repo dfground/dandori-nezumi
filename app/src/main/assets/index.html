@@ -96,6 +96,18 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
 .cell i{width:100%;border-radius:14px;border:3px dashed #d9a514}
 .blk.fix{background:var(--ink);box-shadow:inset 0 -4px 0 #0a1638;touch-action:auto;cursor:default}.blk.fix.ng{background:var(--red)}
 .lock .blk{touch-action:auto;cursor:default}.lock .blk:not(.fix)>svg{visibility:hidden}
+.ck{display:none;position:absolute;left:4px;top:50%;margin-top:-13px}
+.pass .blk{animation:hop .45s var(--d) backwards}.pass .blk:not(.fix)>.ck{display:block;visibility:visible;animation:pop .35s var(--d) backwards}
+@keyframes hop{45%{scale:1.05;background:var(--w);color:var(--ink)}}@keyframes pop{0%{scale:0}70%{scale:1.5}}
+.cell button{animation:pulse 1.2s infinite}@keyframes pulse{50%{scale:1.06;background:var(--pale)}}
+#steps .fin::after{content:"";display:inline-block;width:.45em;height:.8em;margin-left:.5em;border:solid var(--red);border-width:0 .22em .22em 0;transform:rotate(42deg) translateY(-.1em)}
+#pass{position:fixed;inset:0;z-index:15;display:grid;place-items:center}
+#pass>div{visibility:hidden;text-align:center;background:var(--w);border-radius:36px;padding:14px 26px 22px;box-shadow:0 14px 40px #14275c80;width:min(88vw,440px)}
+#pass.show{background:#14275c80}#pass.show>div{visibility:visible;animation:stamp .4s}
+@keyframes stamp{0%{scale:2;opacity:0}60%{scale:.92;opacity:1}}
+#hana{width:min(64vw,300px);display:block;margin:auto}#hana path{fill:none;stroke:var(--red);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+#pass.show #hana path{animation:draw .8s .25s backwards}#pass.show #hana path+path{animation-duration:.6s;animation-delay:.9s}@keyframes draw{0%{stroke-dashoffset:1}}
+#pass b{display:block;font-size:clamp(32px,9vw,46px);line-height:1.2;color:var(--red)}
 @media(min-width:700px) and (min-height:700px){#board{--h:122px;grid-template-columns:minmax(0,1fr) 170px}.blk strong,.blk em{font-size:23px}.blk i u{width:44px;height:15px}.cell b{font-size:32px}.cell button,.cell span{font-size:16px}.lab,#rules,#steps{font-size:20px}#rules li::before{top:14px}#play h1{font-size:26px}#aim{font-size:24px}#say{font-size:19px}}
 </style>
 <main id="play" hidden>
@@ -104,6 +116,7 @@ h1,h2,b,strong{font-weight:800}h1,h2,p,ul{margin:0}ul{padding:0;list-style:none}
   <ul id="steps"><li>1. 段取り</li><li>2. 時間</li></ul>
   <div id="board"><div id="lane"></div><div id="times"></div><div class="lab" id="endLab"></div><div class="cell" id="endCell"></div></div></div>
  <footer><svg width="58" height="40"><use href="#mouse"/></svg><p id="say" aria-live="polite"></p><button id="ok" class="go"></button></footer>
+ <div id="pass" role="status" hidden><div><svg id="hana" viewBox="-104 -104 208 208" aria-hidden="true"></svg><b>段取り 合格!</b></div></div>
 </main>
 
 <style>
@@ -160,11 +173,11 @@ function open(i){
  $('ttl').innerHTML=`${p.title}<br>${f(p.goal)}に${p.end}`;$('gclk').innerHTML=clock(p.goal);
  $('aim').textContent=p.aim;$('rules').innerHTML=p.rules.map(r=>`<li>${r.at(-1)}</li>`).join('');
  $('board').style.setProperty('--n',ord.length);
- $('lane').innerHTML=ord.map(k=>`<button class="blk${k in p.fixed?' fix':''}" data-k="${k}">${k in p.fixed?'<svg width="16" height="22" viewBox="0 0 16 22" role="img" aria-label="動かせない"><path d="M4 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffd23f" stroke-width="2.500"/><rect x="1" y="10" width="14" height="11" rx="2" fill="#ffd23f"/></svg>':`<svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg>`}<strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/10)}</i></button>`).join('');
+ $('lane').innerHTML=ord.map(k=>`<button class="blk${k in p.fixed?' fix':''}" data-k="${k}">${k in p.fixed?'<svg width="16" height="22" viewBox="0 0 16 22" role="img" aria-label="動かせない"><path d="M4 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#ffd23f" stroke-width="2.500"/><rect x="1" y="10" width="14" height="11" rx="2" fill="#ffd23f"/></svg>':`<svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true">${[4,11,18].map(y=>`<circle cx="3" cy="${y}" r="2" fill="#a9bdf2"/><circle cx="11" cy="${y}" r="2" fill="#a9bdf2"/>`).join('')}</svg>`}<svg class="ck" width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#ffd23f"/><path d="M7 13l4 5 8-10" fill="none" stroke="#14275c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>${task(k)[0]}</strong><em>${task(k)[1]}分</em><i>${'<u></u>'.repeat(task(k)[1]/10)}</i></button>`).join('');
  place();setStep(1);say('ブロックを動かして、やる順番を決めよう。');show('play');$('mid').scrollTop=0;
 }
-function setStep(n){step=n;[...$('steps').children].forEach((e,i)=>{e.className=i+1===n?'on':'';e.ariaCurrent=i+1===n?'step':null});
- $('board').classList.toggle('lock',n===2);$('ok').textContent=n===1?'段取りできた!':'予定立てた!';cells()}
+function setStep(n){step=n;[...$('steps').children].forEach((e,i)=>{e.className=i+1===n?'on':i+1<n?'fin':'';e.ariaCurrent=i+1===n?'step':null});
+ $('board').classList.toggle('lock',n===2);if(n===1)$('board').classList.remove('pass');$('ok').textContent=n===1?'段取りできた!':'予定立てた!';cells()}
 const say=t=>$('say').textContent=t;
 const place=()=>{for(const b of $('lane').children)b.style.setProperty('--i',ord.indexOf(b.dataset.k));cells()};
 function clearNG(){document.querySelectorAll('#play .ng').forEach(e=>e.classList.remove('ng'))}
@@ -211,13 +224,23 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(
 const name=k=>`「${task(k)[0]}」`;
 function checkOrder(){
  clearNG();const i=p.rules.findIndex(r=>broken(p,ord,r));
- if(i<0){ans=ord.map(k=>k in p.fixed?p.fixed[k]:null);setStep(2);$('endCell').scrollIntoView({block:'end'});return say(`段取りは合格! つぎは時間。${name(ord[next()])}の「?」をおしてね。`)}
+ if(i<0){ans=ord.map(k=>k in p.fixed?p.fixed[k]:null);setStep(2);return pass()}
  const[k,a,b]=p.rules[i],st=starts(p,ord),at=x=>ord.indexOf(x);
  for(const x of['before','wait'].includes(k)?[a,b]:[a])$('lane').querySelector(`[data-k="${x}"]`).classList.add('ng');
  const li=$('rules').children[i];li.classList.add('ng');li.scrollIntoView({block:'nearest'});
  if(k==='wait'&&at(a)<at(b))return say(`お湯がまだたまっていないよ。${name(a)}と${name(b)}のあいだに、もっとできることは?`);
  if(k==='fix')return say(`${name(a)}のあとにやることが、${st[at(a)]<b?'多すぎて、しめきりに間に合わない':'少なくて、時間があまる'}よ。`);
  say(`おしい! ${p.rules[i].at(-1)}。`)}
+// 段取りの合格: ブロックに上から順に印が付き、花丸が出る。自動で閉じる(さわるとすぐ閉じる)
+$('hana').innerHTML=(()=>{let a='M0 0',b='';for(let i=1;i<=112;i++)a+='L'+pt(i*8,i*.5);
+ for(let i=0;i<=9;i++)b+=(i?'A27 27 0 0 1 ':'M')+pt(i*40,66);return[a,b].map(d=>`<path d="${d}" pathLength="1" stroke-width="11"/>`).join('')})();
+let pts=[];
+function pass(){const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,w=calm?0:ord.length*160+350;
+ for(const b of $('lane').children)b.style.setProperty('--d',ord.indexOf(b.dataset.k)*.16+'s');
+ say('やったね!');$('board').scrollIntoView({block:'nearest'});$('board').classList.add('pass');$('pass').className='';$('pass').hidden=false;
+ pts=[setTimeout(()=>{$('pass').className='show'},w),setTimeout(endPass,w+3000)]}
+function endPass(){if($('pass').hidden)return;pts.forEach(clearTimeout);$('pass').hidden=true;$('endCell').scrollIntoView({block:'end'});say(`つぎは時間。${name(ord[next()])}の「?」をおしてね。`)}
+$('pass').onclick=()=>{if($('pass').className)endPass()};
 // 採点2: 時間。1つずつ確かめながら入れるので、ここでは全部入ったかだけを見る
 function checkTime(){if(next()>=0)return say(`${name(ord[next()])}の「?」をおして、時間を入れよう。`);win(starts(p,ord))}
 $('ok').onclick=()=>step===1?checkOrder():checkTime();
@@ -247,7 +270,7 @@ $('take').onclick=()=>{let ids;try{ids=parse($('io').value.trim())}catch(e){$('i
  $('adultWarn').hidden=true;$('ioMsg').textContent=`${done.size-was.size}問の記録を取り込みました`};
 
 // Androidの戻るボタン。最初の画面なら false を返し、アプリを閉じる
-window.appBack=()=>{if(!$('pick').hidden){closePick();return true}if(!$('home').hidden)return false;cancelAnimationFrame(raf);home();return true};
+window.appBack=()=>{if(!$('pass').hidden){endPass();return true}if(!$('pick').hidden){closePick();return true}if(!$('home').hidden)return false;cancelAnimationFrame(raf);home();return true};
 home();
 }
 </script></body></html>

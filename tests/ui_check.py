@@ -63,6 +63,13 @@ with sync_playwright() as pw:
                 while order().index(k) > i: pg.press(f'.blk[data-k="{order()[order().index(k) - 1]}"]', "ArrowDown")  # 前のブロックを後ろへ送る
                 return
             while order().index(k) > i: pg.press(f'.blk[data-k="{k}"]', "ArrowUp")
+        def passed(tag=None):
+            """段取りの合格。花丸が出て、自動で(またはさわると)閉じる"""
+            pg.click("#ok"); assert pg.is_visible("#pass"), pg.inner_text("#say")
+            pg.clock.run_for(100); assert pg.is_visible("#hana") and "合格" in pg.inner_text("#pass")
+            if tag: look(tag); pg.clock.run_for(3500)
+            else: pg.click("#pass")
+            assert pg.is_hidden("#pass") and "つぎは時間" in pg.inner_text("#say") and "予定立てた" in pg.inner_text("#ok")
         def saved(): return pg.evaluate(f"localStorage.getItem('{KEY}')")
         def goal(n):
             """画面のしめきりを読み、現実的な範囲に入っているか見る"""
@@ -76,12 +83,12 @@ with sync_playwright() as pw:
                 pg.mouse.move(r["x"] + 60, r["y"] + 30); pg.mouse.down(); pg.mouse.move(r["x"] + 60, r["y"] - 150, steps=4); pg.mouse.up()
                 pg.press(f'.blk[data-k="{k}"]', "ArrowUp"); pg.press(f'.blk[data-k="{k}"]', "ArrowDown"); assert order() == was
             assert pg.locator("[data-c]").count() == 0 and "段取りできた" in pg.inner_text("#ok")
-            pg.click("#ok"); first = pg.inner_text("#say"); assert "合格" not in first and pg.locator("#rules .ng").count() == 1, first
+            pg.click("#ok"); first = pg.inner_text("#say"); assert pg.is_hidden("#pass") and "合格" not in first and pg.locator("#rules .ng").count() == 1, first
             for i, k in enumerate(x["o"]):
                 if x["id"] in ("entry", "hotwater"): drag(k, i)  # 指でのドラッグ。残りは矢印キーで速く並べる
                 else: up(k, i)
             assert order() == x["o"]
-            pg.click("#ok"); assert "段取りは合格" in pg.inner_text("#say") and "予定立てた" in pg.inner_text("#ok")
+            passed(x["id"] + "_pass" if wrong else None)
             pg.press(f'.blk[data-k="{x["o"][0]}"]', "ArrowDown"); assert order() == x["o"]  # 合格後は動かない
             pg.click("#ok"); assert "「?」" in pg.inner_text("#say") and pg.is_hidden("#win"); look(x["id"] + "_time")
             # ブロックと、その開始時刻の欄が同じ高さにある
@@ -115,7 +122,7 @@ with sync_playwright() as pw:
         for i, k in enumerate(["ki", "den", "asa", "oni", "ryu"]): up(k, i)
         pg.click("#ok"); assert "多すぎて" in pg.inner_text("#say"), pg.inner_text("#say"); look("fix_ng")
         drag("asa", 0); assert order() == ["asa", "ki", "den", "oni", "ryu"]
-        pg.click("#ok"); assert "合格" in pg.inner_text("#say"); pg.click("#back")
+        passed(); pg.click("#back")
         # 待ち時間が足りない順番も止まる
         pg.click(f'[data-p="{full.index("hotwater")}"]')
         for i, k in enumerate(["soro", "arau", "ha", "furo", "paja"]): up(k, i)
@@ -123,7 +130,7 @@ with sync_playwright() as pw:
         pg.click('[data-p="1"]'); solve(1); assert pg.is_visible("#nx"); pg.click("#nx"); assert pg.is_visible("#play")
         # 戻るボタン
         assert pg.evaluate("appBack()") is True and pg.is_visible("#home"); assert pg.evaluate("appBack()") is False
-        pg.click('[data-p="0"]'); [up(k, i) for i, k in enumerate(SOL[0]["o"])]; pg.click("#ok"); pg.click('[data-c]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
+        pg.click('[data-p="0"]'); [up(k, i) for i, k in enumerate(SOL[0]["o"])]; pg.click("#ok"); assert pg.evaluate("appBack()") and pg.is_hidden("#pass") and pg.is_visible("#play"); pg.click('[data-c]'); assert pg.evaluate("appBack()") and pg.is_visible("#play")
         assert pg.evaluate("appBack()") and pg.is_visible("#home")
         # 書き出しと取り込み
         pg.click("#goAdult"); pg.click("#copy"); text = pg.input_value("#io"); assert json.loads(text)["ids"] == full; look("adult")
