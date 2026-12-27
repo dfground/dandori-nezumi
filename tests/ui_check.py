@@ -112,13 +112,13 @@ with sync_playwright() as pw:
             assert all(a != b for a, b in zip(seen, seen[1:])), seen
         # 固定ブロックの前後の時間が合わない順番も止まる。前のブロックを指で後ろへ運べる
         n = full.index("call"); pg.click(f'[data-p="{n}"]')
-        for i, k in enumerate(["asa", "den", "ki", "oni"]): up(k, i)
+        for i, k in enumerate(["ki", "den", "asa", "oni", "ryu"]): up(k, i)
         pg.click("#ok"); assert "多すぎて" in pg.inner_text("#say"), pg.inner_text("#say"); look("fix_ng")
-        drag("ki", 0); assert order() == ["ki", "asa", "den", "oni"]
+        drag("asa", 0); assert order() == ["asa", "ki", "den", "oni", "ryu"]
         pg.click("#ok"); assert "合格" in pg.inner_text("#say"); pg.click("#back")
         # 待ち時間が足りない順番も止まる
         pg.click(f'[data-p="{full.index("hotwater")}"]')
-        for i, k in enumerate(["soro", "arau", "ha", "furo"]): up(k, i)
+        for i, k in enumerate(["soro", "arau", "ha", "furo", "paja"]): up(k, i)
         pg.click("#ok"); assert "お湯がまだ" in pg.inner_text("#say"); look("wait_ng"); pg.click("#back")
         pg.click('[data-p="1"]'); solve(1); assert pg.is_visible("#nx"); pg.click("#nx"); assert pg.is_visible("#play")
         # 戻るボタン
