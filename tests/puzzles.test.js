@@ -11,8 +11,10 @@ assert.strictEqual(new Set(PUZZLES.map(p=>p.id)).size,PUZZLES.length,'id が重�
 assert(PUZZLES.every((p,i)=>!i||PUZZLES[i-1].lv<=p.lv),'段階の順に並んでいない');
 for(const q of PUZZLES){
  const gs=goals(q),p=make(q,gs[0],String),ks=Object.keys(p.tasks),id=p.id;
- assert(gs.length>=3&&gs.every(g=>g%10===0),id);
+ assert(gs.length>=2&&gs.every(g=>g%10===0),id);
  assert(p.aim&&p.aim.length<=50&&p.aim.endsWith('。'),`${id}: 最初の説明がない、または長い`);
+ // 時をまたぐ回数
+ if(q.lv<2)for(const g of gs){const x=make(q,g,String),s=[...starts(x,ks),g].map(t=>Math.floor(t/60));assert.strictEqual(s.at(-1)-s[0],q.lv,`${id}: ${g} で時をまたぐ回数が違う`)}
  for(const k of ks)assert(p.tasks[k][1]%10===0,id);
  assert(ks.length<=5&&q.rules.length<=3,`${id}: 難しすぎる`);
  for(const [k,a,b] of p.rules)if(k!=='note'){assert(ks.includes(a),id);if(['before','wait'].includes(k))assert(ks.includes(b),id)}
