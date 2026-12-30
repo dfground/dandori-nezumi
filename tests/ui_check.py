@@ -46,17 +46,22 @@ with sync_playwright() as pw:
                 r = el.bounding_box(); x0 = r["x"] + 60; y = r["y"] + r["height"] / 2; step = pg.evaluate("document.querySelector('#lane').offsetHeight") / len(order())
                 touch("touchStart", y); touch("touchMove", y - step * .5); touch("touchMove", y - step); touch("touchEnd")
                 assert order().index(k) == j - 1, (name, k, order())
-        def settime(i, minutes, wrong=False):
+        def settime(i, minutes, t, wrong=False):
+            def press(v): pg.click(f'#hs [data-h="{v // 60}"]'); pg.click(f'#ms [data-m="{v % 60}"]')
             assert pg.locator("[data-c]").count() == 1  # 入れられるのは1つだけ
-            pg.click(f'[data-c="{i}"]')
-            if wrong:
-                pg.click("#pok"); assert "10分が" in pg.inner_text("#pm") and pg.is_visible("#pick")
-                for _ in range(5): pg.click("#mb")
-                assert pg.is_disabled("#mb"); pg.click("#pok"); assert "10分が" in pg.inner_text("#pm"); look(f"pick_wrong{i}")
-                for _ in range(5): pg.click("#mf")
-                assert pg.is_disabled("#mf")
+            pg.click(f'[data-c="{i}"]'); assert pg.is_hidden("#mb") and pg.is_visible("#hs")  # 最初は時計を戻せない
+            if not wrong:
+                press(t); pg.click("#pok"); pg.wait_for_selector("#pick", state="hidden"); return
+            pg.click("#pok"); assert "1つずつ" in pg.inner_text("#pm")  # 選ぶ前は間違いに数えない
+            press(t + minutes); pg.click("#pok"); assert "分前だよ" in pg.inner_text("#pm") and pg.is_hidden("#mb"); look(f"pick_miss{i}")
+            pg.click("#px"); pg.click(f'[data-c="{i}"]')  # 閉じても、間違えた回数は残る
+            press(t + minutes); pg.click("#pok"); assert "もどして" in pg.inner_text("#pm") and pg.is_visible("#mb") and pg.is_hidden("#hs"); look(f"pick_help{i}")
+            pg.click("#pok"); assert "10分が" in pg.inner_text("#pm")
+            for _ in range(5): pg.click("#mb")
+            assert pg.is_disabled("#mb"); pg.click("#pok"); assert "10分が" in pg.inner_text("#pm")
+            for _ in range(5): pg.click("#mf")
+            assert pg.is_disabled("#mf")
             for _ in range(minutes // 10): pg.click("#mb")
-            if wrong: look(f"pick{i}")
             pg.click("#pok"); pg.wait_for_selector("#pick", state="hidden")
         def up(k, i):
             if k in pg.evaluate("[...document.querySelectorAll('.blk.fix')].map(e=>e.dataset.k)"):
@@ -97,7 +102,7 @@ with sync_playwright() as pw:
             def shown(i, t):
                 h = (t + shift) // 60 % 12 or 12; assert pg.inner_text("#times .cell >> nth=%d" % i).startswith(f"{h}:{(t + shift) % 60:02d}"), (x["id"], i)
             for i in reversed(range(len(x["s"]))):  # 下から1つずつ
-                if x["o"][i] not in x["fixed"]: settime(i, x["mins"][i], wrong)
+                if x["o"][i] not in x["fixed"]: settime(i, x["mins"][i], x["s"][i] + shift, wrong)
                 shown(i, x["s"][i])
             pg.click("#ok"); assert pg.is_visible("#win"), pg.inner_text("#say")
 

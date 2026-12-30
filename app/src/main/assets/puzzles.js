@@ -17,7 +17,7 @@ const PUZZLES=[
   tasks:{toi:['トイレ',10],bag:['カバンのじゅんび',10],ki:['着がえる',10],ha:['はみがき',10]},
   rules:[['before','ha','bag','はみがきで使ったコップを、カバンに入れる'],
    ['last','toi','お出かけの前に、トイレに行く']]},
- {id:'bedtime',lv:0,title:'絵本を読んでねる',end:'おやすみ',goal:[T(20),T(21)],
+ {id:'bedtime',lv:0,title:'絵本を読んでねる',end:'おやすみ',goal:[T(19,40),T(20,50)],
   aim:'ねるしたくをして、絵本を読む。',
   tasks:{futon:['ふとんをしく',10],ehon:['絵本を読む',10],omo:['おもちゃの片付け',10],ha:['はみがき',10]},
   rules:[['before','omo','futon','ゆかのおもちゃを片付けないと、ふとんをしけない'],
@@ -57,7 +57,9 @@ const PUZZLES=[
    ['before','ki','den','電話で顔がうつるから、パジャマから着がえておく'],
    ['before','oni','ryu','おにぎりができたら、リュックにつめる']]}
 ];
-const goals=q=>{const g=[];for(let t=q.goal[0];t<=q.goal[1];t+=10)g.push(t);return g};
+// 難しさは「時をまたぐ回数」でも分ける。lv0 はまたがない(8:50 -> 8:40)、lv1 は全体で1回だけまたぐ(9:10 -> 8:50)、lv2 は制限なし
+const goals=q=>{const sum=Object.values(q.tasks).reduce((a,t)=>a+t[1],0),h=t=>Math.floor(t/60),g=[];
+ for(let t=q.goal[0];t<=q.goal[1];t+=10)if(q.lv>1||h(t)-h(t-sum)===q.lv)g.push(t);return g};
 // しめきりを決めて、遊べる形にする。f は時刻を文字にする関数
 // 時間で順番が決まるお題には、共通のやくそく(note)を足す。書かないと、ただ待つ計画がなぜだめなのか分からない
 function make(q,goal,f){
